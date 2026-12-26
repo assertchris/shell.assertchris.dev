@@ -75,23 +75,6 @@ class CreateAccount extends CreateRecord
                             ->visible(fn (Get $get) => $get('github_used'))
                             ->requiredIf('github_used', true),
                     ]),
-                Section::make('Jira')
-                    ->schema([
-                        Toggle::make('jira_used')->default(false)->live(),
-                        TextInput::make('jira_base_url')
-                            ->url()
-                            ->placeholder('https://mycompany.atlassian.net')
-                            ->visible(fn (Get $get) => $get('jira_used'))
-                            ->requiredIf('jira_used', true),
-                        TextInput::make('jira_email')
-                            ->email()
-                            ->visible(fn (Get $get) => $get('jira_used'))
-                            ->requiredIf('jira_used', true),
-                        TextInput::make('jira_api_token')
-                            ->password()->revealable()
-                            ->visible(fn (Get $get) => $get('jira_used'))
-                            ->requiredIf('jira_used', true),
-                    ]),
                 Section::make('Laravel Cloud')
                     ->schema([
                         Toggle::make('laravel_cloud_used')
