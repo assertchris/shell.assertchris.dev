@@ -166,3 +166,25 @@ test('list labels sends the label fields and no placeholder', function () {
         && ! str_contains($request['query'], 'PLACEHOLDER')
         && ! str_contains($request['query'], '__FIELDS__'));
 });
+
+test('remove label flushes the issue cache', function () use ($issue) {
+    [$account, $headers] = relationSetup([
+        'IssueRemoveLabel' => ['issueRemoveLabel' => ['success' => true, 'issue' => ['labels' => ['nodes' => []]]]],
+        'IssueRelation' => ['issue' => ['comments' => relationConnection([])]],
+    ]);
+
+    $this->getJson("/api/{$account->id}/linear/issues/{$issue}/comments", $headers)->assertOk();
+    $this->deleteJson("/api/{$account->id}/linear/issues/{$issue}/labels/l1", [], $headers)->assertOk();
+    $this->getJson("/api/{$account->id}/linear/issues/{$issue}/comments", $headers)->assertOk();
+
+    Http::assertSentCount(3);
+});
+
+test('remove label for a missing entity maps to 404', function () use ($issue) {
+    Http::fake(['https://api.linear.app/*' => Http::response(['errors' => [['message' => 'Entity not found: IssueLabel']]], 200)]);
+    $user = User::factory()->create();
+    $account = Account::factory()->withLinear()->for($user)->create();
+    $headers = ['Authorization' => 'Bearer '.$user->createToken('test')->plainTextToken];
+
+    $this->deleteJson("/api/{$account->id}/linear/issues/{$issue}/labels/nope", [], $headers)->assertNotFound();
+});
