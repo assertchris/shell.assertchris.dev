@@ -45,9 +45,6 @@ class AccountResource extends Resource
                 IconColumn::make('github_used')
                     ->label('GitHub')
                     ->boolean(),
-                IconColumn::make('jira_used')
-                    ->label('Jira')
-                    ->boolean(),
                 IconColumn::make('laravel_cloud_used')
                     ->label('Laravel Cloud')
                     ->boolean(),

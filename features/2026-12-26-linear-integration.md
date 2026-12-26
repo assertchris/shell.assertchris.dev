@@ -155,6 +155,7 @@ Then up to 3 agents run in parallel:
 ## Progress
 
 ### Completed
+- Phase 1: Jira removed (deletion commit, migration added, suite green).
 - Scope grilled and fixed. Research is done for all three phases.
 
 ### In Progress
@@ -164,7 +165,7 @@ Then up to 3 agents run in parallel:
 - None
 
 ### To Do
-- Phase 1, Phase 2, Phase 3
+- Phase 2, Phase 3
 
 ## Technical Notes
 - The Linear API is GraphQL only: https://linear.app/docs/api/graphql. Auth and limits are at https://linear.app/docs/api-and-webhooks and https://linear.app/developers/rate-limiting.

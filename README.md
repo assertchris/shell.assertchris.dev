@@ -9,7 +9,6 @@ Instead of giving your AI assistant direct access to every service's API token, 
 | Service | What you can do |
 |---|---|
 | **GitHub** | Repos, pull requests, issues, notifications, reviews |
-| **Jira** | Projects, issues, sprints, boards, worklogs, comments |
 | **Google Calendar** | List and create calendar events |
 | **Mail (IMAP)** | Folders, messages, attachments |
 | **Slack** | Channels, messages, users, DMs |
@@ -73,7 +72,6 @@ All routes are under `/api` and require a Bearer token.
 GET  /api/status
 GET  /api/accounts
 GET  /api/{account}/github/repos
-GET  /api/{account}/jira/issues/{key}
 GET  /api/{account}/calendar
 GET  /api/{account}/mailbox
 GET  /api/{account}/laravel-cloud/applications

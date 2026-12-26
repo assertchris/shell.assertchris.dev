@@ -1,6 +1,5 @@
 <?php
 
-use App\Exceptions\Jira\JiraClientException;
 use App\Exceptions\LaravelCloud\LaravelCloudAuthException;
 use App\Exceptions\LaravelCloud\LaravelCloudClientException;
 use App\Exceptions\LaravelCloud\LaravelCloudRateLimitException;
@@ -32,12 +31,6 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->renderable(function (JiraClientException $e): JsonResponse {
-            $status = $e->statusCode >= 400 && $e->statusCode < 600 ? $e->statusCode : 502;
-
-            return response()->json(['error' => $e->getMessage()], $status);
-        });
-
         $exceptions->renderable(function (LaravelCloudAuthException $e): JsonResponse {
             return response()->json(['error' => $e->getMessage()], 401);
         });

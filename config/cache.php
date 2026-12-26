@@ -133,13 +133,6 @@ return [
             'pr_open' => 60,    // 1 minute — open PRs/lists expire faster
         ],
 
-        'jira' => [
-            'issue' => 300,  // 5 minutes  — issues, search results, sprint issues
-            'sprint' => 600,  // 10 minutes — sprint metadata
-            'metadata' => 900,  // 15 minutes — projects, boards, users, filters, dashboards
-            'myself' => 1800, // 30 minutes — authenticated user profile
-        ],
-
         'slack' => [
             'messages' => 180,  // 3 minutes
             'channels' => 900,  // 15 minutes
