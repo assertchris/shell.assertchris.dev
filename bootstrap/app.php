@@ -3,6 +3,9 @@
 use App\Exceptions\LaravelCloud\LaravelCloudAuthException;
 use App\Exceptions\LaravelCloud\LaravelCloudClientException;
 use App\Exceptions\LaravelCloud\LaravelCloudRateLimitException;
+use App\Exceptions\Linear\LinearAuthException;
+use App\Exceptions\Linear\LinearClientException;
+use App\Exceptions\Linear\LinearRateLimitException;
 use App\Http\Middleware\EnforceTokenIpBinding;
 use App\Http\Middleware\EnsureAccountOwnership;
 use App\Http\Middleware\EnsurePermission;
@@ -40,6 +43,18 @@ return Application::configure(basePath: dirname(__DIR__))
         });
 
         $exceptions->renderable(function (LaravelCloudClientException $e): JsonResponse {
+            return response()->json(['error' => $e->getMessage()], 502);
+        });
+
+        $exceptions->renderable(function (LinearAuthException $e): JsonResponse {
+            return response()->json(['error' => $e->getMessage()], 401);
+        });
+
+        $exceptions->renderable(function (LinearRateLimitException $e): JsonResponse {
+            return response()->json(['error' => $e->getMessage()], 429, ['Retry-After' => $e->retryAfter]);
+        });
+
+        $exceptions->renderable(function (LinearClientException $e): JsonResponse {
             return response()->json(['error' => $e->getMessage()], 502);
         });
     })->create();

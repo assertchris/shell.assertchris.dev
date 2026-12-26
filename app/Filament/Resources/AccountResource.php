@@ -48,6 +48,9 @@ class AccountResource extends Resource
                 IconColumn::make('laravel_cloud_used')
                     ->label('Laravel Cloud')
                     ->boolean(),
+                IconColumn::make('linear_used')
+                    ->label('Linear')
+                    ->boolean(),
                 IconColumn::make('is_active')
                     ->boolean(),
                 TextColumn::make('created_at')

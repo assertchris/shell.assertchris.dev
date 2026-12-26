@@ -156,6 +156,7 @@ Then up to 3 agents run in parallel:
 
 ### Completed
 - Phase 1: Jira removed (deletion commit, migration added, suite green).
+- Phase 2: Linear foundation (migration, Account/factory, Filament, middleware arm, LinearClient + exceptions, LinearService::getViewer, cache TTLs, `GET /linear/viewer`, tests). TTLs checked against the official rate-limit page (2,500 req/hr, 3,000,000 complexity/hr per key); the page has no cache guidance beyond "avoid polling", so 60s/900s are kept.
 - Scope grilled and fixed. Research is done for all three phases.
 
 ### In Progress
@@ -165,7 +166,7 @@ Then up to 3 agents run in parallel:
 - None
 
 ### To Do
-- Phase 2, Phase 3
+- Phase 3
 
 ## Technical Notes
 - The Linear API is GraphQL only: https://linear.app/docs/api/graphql. Auth and limits are at https://linear.app/docs/api-and-webhooks and https://linear.app/developers/rate-limiting.
@@ -200,7 +201,7 @@ Then up to 3 agents run in parallel:
 - Delete the Jira tests. Add `tests/Feature/Linear/*`. Edit `ResponderCacheTest`, `DocPagesTest` and `EnsureServiceConnectedTest`.
 
 ## Testing
-Not run yet.
+Phase 2: `tests/Feature/Linear`, `Middleware`, `LaravelCloud`, `Filament`, `Docs`, `ResponderCacheTest`, `AccountTest` pass (faked HTTP only; nothing verified against live Linear).
 
 ## Questions/Decisions Needed
 - None
@@ -220,6 +221,9 @@ Not run yet.
 - **Create issue**: team required, defaulting to the viewer's team if they have exactly one
 - **Teams**: the viewer's member teams only
 - **Labels**: list team and workspace labels, and create team-scoped labels only
+
+- **Viewer cache TTL**: `getViewer()` uses the `static` (900s) TTL because teams change rarely
+- **GraphQL RATELIMITED in a 200**: no Retry-After header is available, so it defaults to 60
 
 ## Session History
 

@@ -86,6 +86,17 @@ class CreateAccount extends CreateRecord
                             ->visible(fn (Get $get) => $get('laravel_cloud_used'))
                             ->requiredIf('laravel_cloud_used', true),
                     ]),
+                Section::make('Linear')
+                    ->schema([
+                        Toggle::make('linear_used')
+                            ->default(false)
+                            ->live(),
+                        TextInput::make('linear_api_token')
+                            ->password()
+                            ->revealable()
+                            ->visible(fn (Get $get) => $get('linear_used'))
+                            ->requiredIf('linear_used', true),
+                    ]),
             ]);
     }
 

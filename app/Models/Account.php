@@ -40,6 +40,8 @@ class Account extends Model
         'github_pat',
         'laravel_cloud_used',
         'laravel_cloud_api_token',
+        'linear_used',
+        'linear_api_token',
         'is_active',
     ];
 
@@ -67,6 +69,8 @@ class Account extends Model
             'github_pat' => 'encrypted',
             'laravel_cloud_used' => 'boolean',
             'laravel_cloud_api_token' => 'encrypted',
+            'linear_used' => 'boolean',
+            'linear_api_token' => 'encrypted',
             'is_active' => 'boolean',
         ];
     }
@@ -108,6 +112,19 @@ class Account extends Model
     public function toLaravelCloudConfig(): array
     {
         return ['api_token' => $this->laravel_cloud_api_token];
+    }
+
+    public function isLinearConnected(): bool
+    {
+        return $this->linear_used && ! empty($this->linear_api_token);
+    }
+
+    /**
+     * @return array{api_token: string}
+     */
+    public function toLinearConfig(): array
+    {
+        return ['api_token' => $this->linear_api_token];
     }
 
     /**
