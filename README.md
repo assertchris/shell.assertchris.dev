@@ -13,6 +13,7 @@ Instead of giving your AI assistant direct access to every service's API token, 
 | **Mail (IMAP)** | Folders, messages, attachments |
 | **Slack** | Channels, messages, users, DMs |
 | **Laravel Cloud** | Applications, environments, deployments, databases, caches, queues, commands |
+| **Linear** | Issues, comments, labels, teams, workflow states, sub-issues, attachments |
 
 ## How it works
 
@@ -75,6 +76,7 @@ GET  /api/{account}/github/repos
 GET  /api/{account}/calendar
 GET  /api/{account}/mailbox
 GET  /api/{account}/laravel-cloud/applications
+GET  /api/{account}/linear/issues
 ...
 ```
 

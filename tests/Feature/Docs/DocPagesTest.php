@@ -37,6 +37,13 @@ test('docs slack page returns 200 with endpoint documentation', function () {
         ->assertSee('/api/slack/{account}/channels/{channel}/messages');
 });
 
+test('docs linear page returns 200 with endpoint documentation', function () {
+    $this->get('/docs/linear')
+        ->assertSuccessful()
+        ->assertSee('/api/{account}/linear/issues')
+        ->assertSee('docs.linear');
+});
+
 test('docs unknown slug returns 404', function () {
     $this->get('/docs/nonexistent')
         ->assertNotFound();
@@ -48,4 +55,5 @@ test('docs pages do not require authentication', function () {
     $this->get('/docs/mailboxes')->assertSuccessful();
     $this->get('/docs/calendars')->assertSuccessful();
     $this->get('/docs/slack')->assertSuccessful();
+    $this->get('/docs/linear')->assertSuccessful();
 });

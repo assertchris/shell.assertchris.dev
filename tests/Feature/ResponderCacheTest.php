@@ -22,6 +22,7 @@ function responderAuth(string $service = 'github'): array
         'calendar' => Account::factory()->withGoogleCalendar()->for($user)->create(),
         'github' => Account::factory()->withGitHub()->for($user)->create(),
         'slack' => Account::factory()->withSlack()->for($user)->create(),
+        'linear' => Account::factory()->withLinear()->for($user)->create(),
         default => throw new InvalidArgumentException("Unknown service: {$service}"),
     };
     $token = $user->createToken('test');
@@ -221,4 +222,113 @@ test('listPulls serves closed PRs from cache on second call (5min TTL)', functio
             context: $context,
         )->get()
     )->not->toBeNull();
+});
+
+// Linear
+
+function linearIssuePayload(string $id = '3f1c2a9e-1b7d-4c55-9a0e-6d2f8b7c1a10'): array
+{
+    return ['data' => ['issue' => [
+        'id' => $id,
+        'identifier' => 'ENG-1',
+        'title' => 'Fix it',
+        'team' => ['id' => 'team-1', 'key' => 'ENG', 'name' => 'Engineering'],
+        'state' => ['id' => 's-1', 'name' => 'Todo', 'type' => 'unstarted'],
+    ]]];
+}
+
+test('linear issue data expires after 60 seconds', function () {
+    [, $account, $token] = responderAuth('linear');
+    $uuid = '3f1c2a9e-1b7d-4c55-9a0e-6d2f8b7c1a10';
+    Http::fake(['https://api.linear.app/*' => Http::response(linearIssuePayload(), 200)]);
+
+    $this->getJson("/api/{$account->id}/linear/issues/{$uuid}", responderHeaders($token))->assertOk();
+    $this->getJson("/api/{$account->id}/linear/issues/{$uuid}", responderHeaders($token))->assertOk();
+    Http::assertSentCount(1);
+
+    $this->travel(61)->seconds();
+
+    $this->getJson("/api/{$account->id}/linear/issues/{$uuid}", responderHeaders($token))->assertOk();
+    Http::assertSentCount(2);
+});
+
+test('linear static lookups survive 15 minutes minus a second and expire after', function () {
+    [, $account, $token] = responderAuth('linear');
+    Http::fake(['https://api.linear.app/*' => Http::response([
+        'data' => ['viewer' => ['id' => 'u-1', 'teams' => ['nodes' => [['id' => 't-1', 'key' => 'ENG', 'name' => 'Engineering']]]]],
+    ], 200)]);
+
+    $this->getJson("/api/{$account->id}/linear/teams", responderHeaders($token))->assertOk();
+
+    $this->travel(899)->seconds();
+    $this->getJson("/api/{$account->id}/linear/teams", responderHeaders($token))->assertOk();
+    Http::assertSentCount(1);
+
+    $this->travel(2)->seconds();
+    $this->getJson("/api/{$account->id}/linear/teams", responderHeaders($token))->assertOk();
+    Http::assertSentCount(2);
+});
+
+test('linear issue writes flush that issue but leave other accounts and static data alone', function () {
+    [, $account, $token] = responderAuth('linear');
+    $uuid = '3f1c2a9e-1b7d-4c55-9a0e-6d2f8b7c1a10';
+    $unrelated = TaggedCache::for(tags: ['linear', "linear:{$account->id}:static"], context: ['type' => 'unrelated']);
+    $unrelated->put('keep', 60);
+    $otherAccount = TaggedCache::for(tags: ['linear', 'linear:999:issues'], context: ['type' => 'other']);
+    $otherAccount->put('keep', 60);
+
+    Http::fake(['https://api.linear.app/*' => Http::sequence()
+        ->push(linearIssuePayload(), 200)
+        ->push(['data' => ['issueArchive' => ['success' => true, 'entity' => linearIssuePayload()['data']['issue']]]], 200)
+        ->push(linearIssuePayload(), 200),
+    ]);
+
+    $this->getJson("/api/{$account->id}/linear/issues/{$uuid}", responderHeaders($token))->assertOk();
+    $this->postJson("/api/{$account->id}/linear/issues/{$uuid}/archive", [], responderHeaders($token))->assertSuccessful();
+    $this->getJson("/api/{$account->id}/linear/issues/{$uuid}", responderHeaders($token))->assertOk();
+
+    Http::assertSentCount(3);
+    expect($unrelated->get())->toBe('keep')
+        ->and($otherAccount->get())->toBe('keep');
+});
+
+test('linear label creation flushes static data but not issue data', function () {
+    [, $account, $token] = responderAuth('linear');
+    $uuid = '3f1c2a9e-1b7d-4c55-9a0e-6d2f8b7c1a10';
+    $static = TaggedCache::for(tags: ['linear', "linear:{$account->id}", "linear:{$account->id}:static"], context: ['type' => 'x']);
+    $static->put('stale', 900);
+    $issue = TaggedCache::for(tags: ['linear', "linear:{$account->id}", "linear:{$account->id}:issue:{$uuid}"], context: ['type' => 'y']);
+    $issue->put('fresh', 60);
+
+    Http::fake(['https://api.linear.app/*' => Http::response(['data' => ['issueLabelCreate' => [
+        'success' => true,
+        'issueLabel' => ['id' => 'l-1', 'name' => 'Bug', 'color' => '#f00', 'team' => ['id' => 't-1', 'key' => 'ENG', 'name' => 'Engineering']],
+    ]]], 200)]);
+
+    $this->postJson("/api/{$account->id}/linear/labels", ['name' => 'Bug', 'team_id' => 't-1'], responderHeaders($token))->assertSuccessful();
+
+    expect($static->get())->toBeNull()
+        ->and($issue->get())->toBe('fresh');
+});
+
+test('linear pagination defaults to 50 and caps at 100 with a next cursor', function () {
+    [, $account, $token] = responderAuth('linear');
+    Http::fake(['https://api.linear.app/*' => Http::response(['data' => ['viewer' => ['assignedIssues' => [
+        'nodes' => [],
+        'pageInfo' => ['hasNextPage' => true, 'endCursor' => 'cursor-1'],
+    ]]]], 200)]);
+
+    $this->getJson("/api/{$account->id}/linear/issues", responderHeaders($token))
+        ->assertOk()
+        ->assertJsonPath('meta.next_cursor', 'cursor-1')
+        ->assertJsonPath('meta.has_next_page', true);
+    $this->getJson("/api/{$account->id}/linear/issues?first=500", responderHeaders($token))->assertOk();
+
+    $firsts = [];
+    Http::assertSent(function ($request) use (&$firsts) {
+        $firsts[] = $request->data()['variables']->first ?? null;
+
+        return true;
+    });
+    expect($firsts)->toContain(50)->toContain(100);
 });
