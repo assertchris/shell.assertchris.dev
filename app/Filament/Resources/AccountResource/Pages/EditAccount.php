@@ -147,6 +147,18 @@ class EditAccount extends EditRecord
                             ->dehydrateStateUsing(fn (?string $state, Account $record) => filled($state) ? $state : $record->laravel_cloud_api_token)
                             ->helperText('Leave blank to keep the current token.'),
                     ]),
+                Section::make('Linear')
+                    ->schema([
+                        Toggle::make('linear_used')
+                            ->default(false)
+                            ->live(),
+                        TextInput::make('linear_api_token')
+                            ->password()
+                            ->revealable()
+                            ->visible(fn (Get $get) => $get('linear_used'))
+                            ->dehydrateStateUsing(fn (?string $state, Account $record) => filled($state) ? $state : $record->linear_api_token)
+                            ->helperText('Leave blank to keep the current token.'),
+                    ]),
             ]);
     }
 

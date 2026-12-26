@@ -52,6 +52,8 @@ use App\Http\Responders\Api\LaravelCloud\RetryFailedJobResponder;
 use App\Http\Responders\Api\LaravelCloud\RunCommandResponder;
 use App\Http\Responders\Api\LaravelCloud\StartEnvironmentResponder;
 use App\Http\Responders\Api\LaravelCloud\StopEnvironmentResponder;
+// Linear
+use App\Http\Responders\Api\Linear\GetViewerResponder as LinearGetViewerResponder;
 use App\Http\Responders\Api\ListAccountsResponder;
 use App\Http\Responders\Api\ListAttachmentsResponder;
 use App\Http\Responders\Api\ListCalendarEntriesResponder;
@@ -157,6 +159,10 @@ Route::middleware(['auth:sanctum', 'account.owner'])->group(function () {
         Route::get('/organization', GetOrganizationResponder::class);
         Route::get('/regions', ListRegionsResponder::class);
         Route::get('/usage', GetUsageResponder::class);
+    });
+
+    Route::prefix('{account}/linear')->middleware('service.connected:linear')->group(function () {
+        Route::get('/viewer', LinearGetViewerResponder::class);
     });
 
     Route::middleware('service.connected:slack')->group(function () {

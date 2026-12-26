@@ -149,6 +149,11 @@ return [
             'fast' => 60,    // 60 seconds — metrics, deployments, instances, failed jobs, commands list
         ],
 
+        'linear' => [
+            'issue' => 60,    // 60 seconds — issues, lists, search, comments, history, children
+            'static' => 900,  // 15 minutes — viewer, teams, workflow states, labels, users
+        ],
+
     ],
 
 ];

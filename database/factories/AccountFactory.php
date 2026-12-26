@@ -113,4 +113,12 @@ class AccountFactory extends Factory
             'laravel_cloud_api_token' => 'fake-lc-token',
         ]);
     }
+
+    public function withLinear(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'linear_used' => true,
+            'linear_api_token' => 'fake-linear-token',
+        ]);
+    }
 }
