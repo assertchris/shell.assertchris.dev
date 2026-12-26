@@ -155,3 +155,14 @@ test('remove label from an issue', function () use ($issue) {
 
     Http::assertSent(fn (Request $request) => (relationVariables($request)['id'] ?? null) === $issue && (relationVariables($request)['labelId'] ?? null) === 'l1');
 });
+
+test('list labels sends the label fields and no placeholder', function () {
+    [$account, $headers] = relationSetup(['Labels' => ['issueLabels' => relationConnection([])]]);
+
+    $this->getJson("/api/{$account->id}/linear/labels", $headers)->assertOk();
+
+    Http::assertSent(fn (Request $request) => str_contains($request['query'], 'color')
+        && str_contains($request['query'], 'team { id key name }')
+        && ! str_contains($request['query'], 'PLACEHOLDER')
+        && ! str_contains($request['query'], '__FIELDS__'));
+});

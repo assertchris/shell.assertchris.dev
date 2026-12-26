@@ -40,7 +40,7 @@ class UpdateIssueRequest extends LinearRequest
     {
         return [
             function (Validator $validator): void {
-                if ($this->all() === []) {
+                if ($validator->errors()->isEmpty() && $validator->validated() === []) {
                     $validator->errors()->add('title', 'Provide at least one field to update.');
                 }
             },

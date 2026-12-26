@@ -118,3 +118,12 @@ test('history list shapes the resource', function () use ($issue) {
         ->assertJsonPath('data.0.addedLabels.0.name', 'Bug')
         ->assertJsonPath('data.0.removedLabels', []);
 });
+
+test('history query selects the archived field exposed by IssueHistory', function () use ($issue) {
+    [$account, $headers] = relationSetup(['IssueRelation' => ['issue' => ['history' => relationConnection([])]]]);
+
+    $this->getJson("/api/{$account->id}/linear/issues/{$issue}/history", $headers)->assertOk();
+
+    Http::assertSent(fn (Request $request) => preg_match('/^\s*archived$/m', $request['query']) === 1
+        && str_contains($request['query'], 'fromState { id name type }'));
+});

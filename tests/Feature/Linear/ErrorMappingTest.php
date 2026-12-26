@@ -4,6 +4,7 @@ use App\Models\Account;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Testing\TestResponse;
 
 uses(RefreshDatabase::class);
@@ -61,4 +62,40 @@ test('an HTTP 429 maps to 429 and passes Retry-After through', function () {
 test('an HTTP 500 maps to 502', function () {
     linearViewerRequest(Http::response('boom', 500))
         ->assertStatus(502);
+});
+
+test('a non-2xx response carrying a RATELIMITED error maps to 429', function () {
+    linearViewerRequest(Http::response([
+        'errors' => [['message' => 'Rate limit exceeded', 'extensions' => ['code' => 'RATELIMITED']]],
+    ], 400))
+        ->assertStatus(429);
+});
+
+test('a non-2xx response carrying an authentication error maps to 401', function () {
+    linearViewerRequest(Http::response([
+        'errors' => [['message' => 'Authentication required', 'extensions' => ['code' => 'AUTHENTICATION_ERROR']]],
+    ], 400))
+        ->assertUnauthorized();
+});
+
+test('a non-2xx response without a parseable body returns a generic message and logs the body', function () {
+    Log::spy();
+
+    linearViewerRequest(Http::response('<html>secret upstream detail</html>', 500))
+        ->assertStatus(502)
+        ->assertJsonPath('error', 'Linear returned an unexpected response (HTTP 500).');
+
+    Log::shouldHaveReceived('warning')->once();
+});
+
+test('an entity not found error maps to 404', function () {
+    $user = User::factory()->create();
+    $account = Account::factory()->withLinear()->for($user)->create();
+    $headers = ['Authorization' => 'Bearer '.$user->createToken('test')->plainTextToken];
+
+    Http::fake(['https://api.linear.app/*' => Http::response([
+        'errors' => [['message' => 'Entity not found: Issue - Could not find referenced Issue.', 'extensions' => ['type' => 'invalid input']]],
+    ], 200)]);
+
+    $this->getJson("/api/{$account->id}/linear/issues/ENG-404", $headers)->assertNotFound();
 });
