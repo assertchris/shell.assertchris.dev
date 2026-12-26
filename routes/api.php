@@ -53,9 +53,38 @@ use App\Http\Responders\Api\LaravelCloud\RunCommandResponder;
 use App\Http\Responders\Api\LaravelCloud\StartEnvironmentResponder;
 use App\Http\Responders\Api\LaravelCloud\StopEnvironmentResponder;
 // Linear
-use App\Http\Responders\Api\Linear\GetViewerResponder as LinearGetViewerResponder;
+use App\Http\Responders\Api\Linear\AddIssueLabelResponder as LinearAddIssueLabelResponder;
 // Linear: batch A imports (lookups and issues core)
+use App\Http\Responders\Api\Linear\ArchiveIssueResponder as LinearArchiveIssueResponder;
+use App\Http\Responders\Api\Linear\AssignIssueResponder as LinearAssignIssueResponder;
+use App\Http\Responders\Api\Linear\AssignIssueToMeResponder as LinearAssignIssueToMeResponder;
+use App\Http\Responders\Api\Linear\ClearParentResponder as LinearClearParentResponder;
+use App\Http\Responders\Api\Linear\CreateAttachmentResponder as LinearCreateAttachmentResponder;
+use App\Http\Responders\Api\Linear\CreateChildResponder as LinearCreateChildResponder;
+use App\Http\Responders\Api\Linear\CreateCommentResponder as LinearCreateCommentResponder;
+use App\Http\Responders\Api\Linear\CreateIssueResponder as LinearCreateIssueResponder;
+use App\Http\Responders\Api\Linear\CreateLabelResponder as LinearCreateLabelResponder;
+use App\Http\Responders\Api\Linear\DeleteCommentResponder as LinearDeleteCommentResponder;
+use App\Http\Responders\Api\Linear\GetIssueResponder as LinearGetIssueResponder;
+use App\Http\Responders\Api\Linear\GetViewerResponder as LinearGetViewerResponder;
+use App\Http\Responders\Api\Linear\ListAttachmentsResponder as LinearListAttachmentsResponder;
+use App\Http\Responders\Api\Linear\ListChildrenResponder as LinearListChildrenResponder;
 // Linear: batch B imports (issue relations)
+use App\Http\Responders\Api\Linear\ListCommentsResponder as LinearListCommentsResponder;
+use App\Http\Responders\Api\Linear\ListIssueHistoryResponder as LinearListIssueHistoryResponder;
+use App\Http\Responders\Api\Linear\ListLabelsResponder as LinearListLabelsResponder;
+use App\Http\Responders\Api\Linear\ListMyIssuesResponder as LinearListMyIssuesResponder;
+use App\Http\Responders\Api\Linear\ListTeamsResponder as LinearListTeamsResponder;
+use App\Http\Responders\Api\Linear\ListTeamStatesResponder as LinearListTeamStatesResponder;
+use App\Http\Responders\Api\Linear\ListUsersResponder as LinearListUsersResponder;
+use App\Http\Responders\Api\Linear\MoveIssueResponder as LinearMoveIssueResponder;
+use App\Http\Responders\Api\Linear\RemoveIssueLabelResponder as LinearRemoveIssueLabelResponder;
+use App\Http\Responders\Api\Linear\SearchIssuesResponder as LinearSearchIssuesResponder;
+use App\Http\Responders\Api\Linear\SetParentResponder as LinearSetParentResponder;
+use App\Http\Responders\Api\Linear\UnarchiveIssueResponder as LinearUnarchiveIssueResponder;
+use App\Http\Responders\Api\Linear\UnassignIssueResponder as LinearUnassignIssueResponder;
+use App\Http\Responders\Api\Linear\UpdateCommentResponder as LinearUpdateCommentResponder;
+use App\Http\Responders\Api\Linear\UpdateIssueResponder as LinearUpdateIssueResponder;
 use App\Http\Responders\Api\ListAccountsResponder;
 use App\Http\Responders\Api\ListAttachmentsResponder;
 use App\Http\Responders\Api\ListCalendarEntriesResponder;
@@ -167,9 +196,38 @@ Route::middleware(['auth:sanctum', 'account.owner'])->group(function () {
         Route::get('/viewer', LinearGetViewerResponder::class);
 
         // Linear batch A: lookups and issues core (fixed paths such as /issues/search before /issues/{identifier})
+        Route::get('/teams', LinearListTeamsResponder::class);
+        Route::get('/teams/{team}/states', LinearListTeamStatesResponder::class);
+        Route::get('/users', LinearListUsersResponder::class);
+        Route::get('/issues', LinearListMyIssuesResponder::class);
+        Route::get('/issues/search', LinearSearchIssuesResponder::class);
+        Route::post('/issues', LinearCreateIssueResponder::class);
+        Route::get('/issues/{identifier}', LinearGetIssueResponder::class);
+        Route::patch('/issues/{identifier}', LinearUpdateIssueResponder::class);
+        Route::post('/issues/{identifier}/move', LinearMoveIssueResponder::class);
+        Route::post('/issues/{identifier}/assign', LinearAssignIssueResponder::class);
+        Route::post('/issues/{identifier}/unassign', LinearUnassignIssueResponder::class);
+        Route::post('/issues/{identifier}/assign-to-me', LinearAssignIssueToMeResponder::class);
+        Route::post('/issues/{identifier}/archive', LinearArchiveIssueResponder::class);
+        Route::post('/issues/{identifier}/unarchive', LinearUnarchiveIssueResponder::class);
         // End Linear batch A
 
         // Linear batch B: issue relations
+        Route::get('/issues/{identifier}/comments', LinearListCommentsResponder::class);
+        Route::post('/issues/{identifier}/comments', LinearCreateCommentResponder::class);
+        Route::patch('/comments/{comment}', LinearUpdateCommentResponder::class);
+        Route::delete('/comments/{comment}', LinearDeleteCommentResponder::class);
+        Route::get('/labels', LinearListLabelsResponder::class);
+        Route::post('/labels', LinearCreateLabelResponder::class);
+        Route::post('/issues/{identifier}/labels', LinearAddIssueLabelResponder::class);
+        Route::delete('/issues/{identifier}/labels/{label}', LinearRemoveIssueLabelResponder::class);
+        Route::get('/issues/{identifier}/children', LinearListChildrenResponder::class);
+        Route::post('/issues/{identifier}/children', LinearCreateChildResponder::class);
+        Route::put('/issues/{identifier}/parent', LinearSetParentResponder::class);
+        Route::delete('/issues/{identifier}/parent', LinearClearParentResponder::class);
+        Route::get('/issues/{identifier}/attachments', LinearListAttachmentsResponder::class);
+        Route::post('/issues/{identifier}/attachments', LinearCreateAttachmentResponder::class);
+        Route::get('/issues/{identifier}/history', LinearListIssueHistoryResponder::class);
         // End Linear batch B
     });
 
