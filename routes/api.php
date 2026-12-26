@@ -54,6 +54,8 @@ use App\Http\Responders\Api\LaravelCloud\StartEnvironmentResponder;
 use App\Http\Responders\Api\LaravelCloud\StopEnvironmentResponder;
 // Linear
 use App\Http\Responders\Api\Linear\GetViewerResponder as LinearGetViewerResponder;
+// Linear: batch A imports (lookups and issues core)
+// Linear: batch B imports (issue relations)
 use App\Http\Responders\Api\ListAccountsResponder;
 use App\Http\Responders\Api\ListAttachmentsResponder;
 use App\Http\Responders\Api\ListCalendarEntriesResponder;
@@ -163,6 +165,12 @@ Route::middleware(['auth:sanctum', 'account.owner'])->group(function () {
 
     Route::prefix('{account}/linear')->middleware('service.connected:linear')->group(function () {
         Route::get('/viewer', LinearGetViewerResponder::class);
+
+        // Linear batch A: lookups and issues core (fixed paths such as /issues/search before /issues/{identifier})
+        // End Linear batch A
+
+        // Linear batch B: issue relations
+        // End Linear batch B
     });
 
     Route::middleware('service.connected:slack')->group(function () {
