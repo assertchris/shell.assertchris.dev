@@ -343,7 +343,11 @@ trait ManagesIssues
      */
     public function createIssue(array $input): array
     {
-        $input['team_id'] = $input['team_id'] ?? $this->defaultTeamId();
+        $input['team_id'] = isset($input['team_id']) ? $this->resolveTeamId((string) $input['team_id']) : $this->defaultTeamId();
+
+        if (! empty($input['parent_id'])) {
+            $input['parent_id'] = $this->resolveIssueId((string) $input['parent_id']);
+        }
 
         $data = $this->mutate(<<<GRAPHQL
             mutation IssueCreate(\$input: IssueCreateInput!) {
@@ -358,6 +362,10 @@ trait ManagesIssues
 
         $this->flushIssueLists();
 
+        if (! empty($input['parent_id'])) {
+            $this->flushIssue($input['parent_id']);
+        }
+
         return $this->mutationIssue($data['issueCreate'] ?? null);
     }
 
@@ -368,8 +376,32 @@ trait ManagesIssues
     public function updateIssue(string $identifier, array $input): array
     {
         $issueId = $this->resolveIssueId($identifier);
+        $affectedParentIds = [];
 
-        return $this->runIssueUpdate($issueId, $this->issueInput($input));
+        if (array_key_exists('parent_id', $input)) {
+            if (! empty($input['parent_id'])) {
+                $input['parent_id'] = $this->resolveIssueId((string) $input['parent_id']);
+                $affectedParentIds[] = $input['parent_id'];
+            }
+
+            $current = $this->mutate(<<<'GRAPHQL'
+                query IssueParent($id: String!) {
+                    issue(id: $id) {
+                        parent { id }
+                    }
+                }
+                GRAPHQL, ['id' => $issueId]);
+
+            $affectedParentIds[] = $current['issue']['parent']['id'] ?? null;
+        }
+
+        $result = $this->runIssueUpdate($issueId, $this->issueInput($input));
+
+        foreach (array_unique(array_filter($affectedParentIds)) as $parentId) {
+            $this->flushIssue($parentId);
+        }
+
+        return $result;
     }
 
     /**

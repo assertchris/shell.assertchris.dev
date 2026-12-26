@@ -55,6 +55,10 @@ return Application::configure(basePath: dirname(__DIR__))
         });
 
         $exceptions->renderable(function (LinearClientException $e): JsonResponse {
+            if ($e->statusCode === 404) {
+                return response()->json(['error' => 'Not found.'], 404);
+            }
+
             return response()->json(['error' => $e->getMessage()], 502);
         });
     })->create();

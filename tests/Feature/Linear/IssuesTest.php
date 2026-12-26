@@ -240,12 +240,12 @@ test('create issue with an explicit team skips the viewer lookup', function () {
     Http::fake(['https://api.linear.app/*' => Http::response(['data' => ['issueCreate' => ['success' => true, 'issue' => linearIssueNode()]]], 200)]);
     [$account, $headers] = linearIssuesSetup();
 
-    $this->postJson("/api/{$account->id}/linear/issues", ['title' => 'Fix it', 'team_id' => 't-9', 'assignee_id' => 'u-1', 'parent_id' => 'p-1'], $headers)->assertCreated();
+    $this->postJson("/api/{$account->id}/linear/issues", ['title' => 'Fix it', 'team_id' => '99999999-9999-9999-9999-999999999999', 'assignee_id' => 'u-1', 'parent_id' => '88888888-8888-8888-8888-888888888888'], $headers)->assertCreated();
 
     Http::assertSentCount(1);
-    Http::assertSent(fn (Request $request) => linearVars($request)['input']['teamId'] === 't-9'
+    Http::assertSent(fn (Request $request) => linearVars($request)['input']['teamId'] === '99999999-9999-9999-9999-999999999999'
         && linearVars($request)['input']['assigneeId'] === 'u-1'
-        && linearVars($request)['input']['parentId'] === 'p-1');
+        && linearVars($request)['input']['parentId'] === '88888888-8888-8888-8888-888888888888');
 });
 
 test('create issue fails with team names and ids when the viewer has several teams', function () {
@@ -279,7 +279,7 @@ test('create issue busts cached issue lists', function () {
     [$account, $headers] = linearIssuesSetup();
 
     $this->getJson("/api/{$account->id}/linear/issues", $headers)->assertJsonCount(0, 'data');
-    $this->postJson("/api/{$account->id}/linear/issues", ['title' => 'x', 'team_id' => 't-1'], $headers)->assertCreated();
+    $this->postJson("/api/{$account->id}/linear/issues", ['title' => 'x', 'team_id' => LINEAR_ISSUE_UUID], $headers)->assertCreated();
     $this->getJson("/api/{$account->id}/linear/issues", $headers)->assertJsonCount(1, 'data');
 });
 
@@ -399,4 +399,81 @@ test('archive and unarchive call the matching mutations and bust the cache', fun
 
     Http::assertSent(fn (Request $request) => str_contains($request['query'] ?? '', 'issueArchive'));
     Http::assertSent(fn (Request $request) => str_contains($request['query'] ?? '', 'issueUnarchive'));
+});
+
+test('create issue resolves a team key and parent identifier to uuids', function () {
+    Http::fake(['https://api.linear.app/*' => function (Request $request) {
+        $query = $request['query'];
+
+        if (str_contains($query, 'query Viewer')) {
+            return Http::response(linearViewerData(2), 200);
+        }
+
+        if (str_contains($query, 'query IssueId')) {
+            return Http::response(['data' => ['issue' => ['id' => LINEAR_ISSUE_UUID]]], 200);
+        }
+
+        return Http::response(['data' => ['issueCreate' => ['success' => true, 'issue' => linearIssueNode()]]], 200);
+    }]);
+    [$account, $headers] = linearIssuesSetup();
+
+    $this->postJson("/api/{$account->id}/linear/issues", ['title' => 'Child', 'team_id' => 'OPS', 'parent_id' => 'ENG-12'], $headers)->assertCreated();
+
+    Http::assertSent(fn (Request $request) => str_contains($request['query'], 'IssueCreate')
+        && linearVars($request)['input']['teamId'] === 't-2'
+        && linearVars($request)['input']['parentId'] === LINEAR_ISSUE_UUID);
+});
+
+test('create issue with a parent busts the parent issue cache', function () {
+    $parent = '77777777-7777-7777-7777-777777777777';
+    Http::fake(['https://api.linear.app/*' => Http::sequence()
+        ->push(['data' => ['issue' => linearIssueNode(['title' => 'Parent v1'])]], 200)
+        ->push(['data' => ['issueCreate' => ['success' => true, 'issue' => linearIssueNode()]]], 200)
+        ->push(['data' => ['issue' => linearIssueNode(['title' => 'Parent v2'])]], 200),
+    ]);
+    [$account, $headers] = linearIssuesSetup();
+
+    $this->getJson("/api/{$account->id}/linear/issues/{$parent}", $headers)->assertJsonPath('data.title', 'Parent v1');
+    $this->postJson("/api/{$account->id}/linear/issues", ['title' => 'Child', 'team_id' => LINEAR_ISSUE_UUID, 'parent_id' => $parent], $headers)->assertCreated();
+    $this->getJson("/api/{$account->id}/linear/issues/{$parent}", $headers)->assertJsonPath('data.title', 'Parent v2');
+});
+
+test('update issue with a parent busts the new and previous parent caches', function () {
+    $oldParent = '66666666-6666-6666-6666-666666666666';
+    $newParent = '55555555-5555-5555-5555-555555555555';
+    $calls = [];
+
+    Http::fake(['https://api.linear.app/*' => function (Request $request) use (&$calls, $oldParent) {
+        $query = $request['query'];
+        $id = linearVars($request)['id'] ?? null;
+
+        if (str_contains($query, 'query IssueParent')) {
+            return Http::response(['data' => ['issue' => ['parent' => ['id' => $oldParent]]]], 200);
+        }
+
+        if (str_contains($query, 'IssueUpdate')) {
+            return Http::response(['data' => ['issueUpdate' => ['success' => true, 'issue' => linearIssueNode()]]], 200);
+        }
+
+        $calls[$id] = ($calls[$id] ?? 0) + 1;
+
+        return Http::response(['data' => ['issue' => linearIssueNode(['title' => "v{$calls[$id]}"])]], 200);
+    }]);
+    [$account, $headers] = linearIssuesSetup();
+
+    $this->getJson("/api/{$account->id}/linear/issues/{$oldParent}", $headers)->assertJsonPath('data.title', 'v1');
+    $this->getJson("/api/{$account->id}/linear/issues/{$newParent}", $headers)->assertJsonPath('data.title', 'v1');
+
+    $this->patchJson("/api/{$account->id}/linear/issues/".LINEAR_ISSUE_UUID, ['parent_id' => $newParent], $headers)->assertOk();
+
+    $this->getJson("/api/{$account->id}/linear/issues/{$oldParent}", $headers)->assertJsonPath('data.title', 'v2');
+    $this->getJson("/api/{$account->id}/linear/issues/{$newParent}", $headers)->assertJsonPath('data.title', 'v2');
+});
+
+test('update issue rejects a body with no known fields', function () {
+    Http::fake();
+    [$account, $headers] = linearIssuesSetup();
+
+    $this->patchJson("/api/{$account->id}/linear/issues/".LINEAR_ISSUE_UUID, ['foo' => 1], $headers)->assertUnprocessable();
+    Http::assertNothingSent();
 });

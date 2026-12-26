@@ -8,6 +8,7 @@ use App\Exceptions\Linear\LinearRateLimitException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 class LinearClient
 {
@@ -50,11 +51,18 @@ class LinearClient
             throw new LinearRateLimitException((int) ($response->header('Retry-After') ?: 60));
         }
 
-        if ($status < 200 || $status >= 300) {
-            throw new LinearClientException($status, $response->body());
-        }
+        $json = $response->json();
+        $json = is_array($json) ? $json : [];
 
-        $json = $response->json() ?? [];
+        if ($status < 200 || $status >= 300) {
+            if (! empty($json['errors']) && is_array($json['errors'])) {
+                $this->throwGraphqlErrors($json['errors'], $status);
+            }
+
+            Log::warning('Linear API returned a non-2xx response.', ['status' => $status, 'body' => $response->body()]);
+
+            throw new LinearClientException($status, "Linear returned an unexpected response (HTTP {$status}).");
+        }
 
         if (! empty($json['errors'])) {
             $this->throwGraphqlErrors($json['errors']);
@@ -66,7 +74,7 @@ class LinearClient
     /**
      * @param  array<int, array<string, mixed>>  $errors
      */
-    private function throwGraphqlErrors(array $errors): never
+    private function throwGraphqlErrors(array $errors, int $status = 200): never
     {
         $codes = array_map(fn (array $error) => (string) ($error['extensions']['code'] ?? ''), $errors);
 
@@ -80,6 +88,10 @@ class LinearClient
 
         $messages = implode('; ', array_map(fn (array $error) => (string) ($error['message'] ?? 'Unknown error'), $errors));
 
-        throw new LinearClientException(200, $messages);
+        if (preg_match('/entity not found/i', $messages) === 1) {
+            throw new LinearClientException(404, $messages);
+        }
+
+        throw new LinearClientException($status, $messages);
     }
 }

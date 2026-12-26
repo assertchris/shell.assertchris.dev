@@ -213,7 +213,7 @@ trait ManagesIssueRelations
             query Labels($first: Int, $after: String__FILTER_DEFINITION__) {
                 issueLabels(first: $first, after: $after__FILTER_ARGUMENT__) {
                     nodes {
-                        ID_PLACEHOLDER
+                        __FIELDS__
                     }
                     pageInfo {
                         hasNextPage
