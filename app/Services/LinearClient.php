@@ -12,6 +12,10 @@ use Illuminate\Support\Facades\Log;
 
 class LinearClient
 {
+    public const TIMEOUT_SECONDS = 15;
+
+    public const MAX_LOGGED_BODY_LENGTH = 1000;
+
     public function __construct(private string $apiToken) {}
 
     private function http(): PendingRequest
@@ -19,7 +23,7 @@ class LinearClient
         return Http::withHeaders([
             'Authorization' => $this->apiToken,
             'Accept' => 'application/json',
-        ]);
+        ])->timeout(self::TIMEOUT_SECONDS);
     }
 
     /**
@@ -59,7 +63,7 @@ class LinearClient
                 $this->throwGraphqlErrors($json['errors'], $status);
             }
 
-            Log::warning('Linear API returned a non-2xx response.', ['status' => $status, 'body' => $response->body()]);
+            Log::warning('Linear API returned a non-2xx response.', ['status' => $status, 'body' => mb_substr($response->body(), 0, self::MAX_LOGGED_BODY_LENGTH)]);
 
             throw new LinearClientException($status, "Linear returned an unexpected response (HTTP {$status}).");
         }

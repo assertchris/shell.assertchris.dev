@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use AC\LaravelTaggedCache\TaggedCache;
+use App\Services\LinearService;
 use Database\Factories\AccountFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -73,6 +74,15 @@ class Account extends Model
             'linear_api_token' => 'encrypted',
             'is_active' => 'boolean',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::saved(function (Account $account): void {
+            if ($account->wasChanged(['linear_api_token', 'linear_used'])) {
+                (new LinearService($account))->flushAccountCache();
+            }
+        });
     }
 
     public function resolveRouteBinding($value, $field = null): ?static

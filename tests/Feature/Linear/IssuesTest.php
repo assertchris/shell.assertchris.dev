@@ -477,3 +477,37 @@ test('update issue rejects a body with no known fields', function () {
     $this->patchJson("/api/{$account->id}/linear/issues/".LINEAR_ISSUE_UUID, ['foo' => 1], $headers)->assertUnprocessable();
     Http::assertNothingSent();
 });
+
+test('move, assign, unassign and assign to me bust the issue cache', function (string $action, array $body) {
+    $update = ['data' => ['issueUpdate' => ['success' => true, 'issue' => linearIssueNode()]]];
+    Http::fake(['https://api.linear.app/*' => function (Request $request) use ($update) {
+        $query = $request['query'] ?? '';
+
+        if (str_contains($query, 'issueUpdate')) {
+            return Http::response($update, 200);
+        }
+
+        if (str_contains($query, 'Viewer')) {
+            return Http::response(['data' => ['viewer' => ['id' => 'me-1', 'teams' => ['nodes' => []]]]], 200);
+        }
+
+        return Http::response(['data' => ['issue' => linearIssueNode()]], 200);
+    }]);
+    [$account, $headers] = linearIssuesSetup();
+    $url = "/api/{$account->id}/linear/issues/".LINEAR_ISSUE_UUID;
+    $isIssueRead = fn (Request $request) => str_contains($request['query'] ?? '', 'issue(id') && ! str_contains($request['query'] ?? '', 'issueUpdate');
+
+    $this->getJson($url, $headers)->assertOk();
+    $this->getJson($url, $headers)->assertOk();
+    expect(Http::recorded($isIssueRead))->toHaveCount(1);
+
+    $this->postJson("{$url}/{$action}", $body, $headers)->assertOk();
+
+    $this->getJson($url, $headers)->assertOk();
+    expect(Http::recorded($isIssueRead))->toHaveCount(2);
+})->with([
+    'move' => ['move', ['state_id' => 's-5']],
+    'assign' => ['assign', ['assignee_id' => 'u-7']],
+    'unassign' => ['unassign', []],
+    'assign to me' => ['assign-to-me', []],
+]);

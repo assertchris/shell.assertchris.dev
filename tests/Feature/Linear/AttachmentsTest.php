@@ -125,6 +125,10 @@ test('create attachment requires a valid url', function () use ($issue) {
 
     $this->postJson("/api/{$account->id}/linear/issues/{$issue}/attachments", [], $headers)->assertJsonValidationErrors('url');
     $this->postJson("/api/{$account->id}/linear/issues/{$issue}/attachments", ['url' => 'nope'], $headers)->assertJsonValidationErrors('url');
+    $this->postJson("/api/{$account->id}/linear/issues/{$issue}/attachments", ['url' => 'javascript:alert(1)'], $headers)->assertJsonValidationErrors('url');
+    $this->postJson("/api/{$account->id}/linear/issues/{$issue}/attachments", ['url' => 'ftp://example.com/file'], $headers)->assertJsonValidationErrors('url');
+    $this->postJson("/api/{$account->id}/linear/issues/{$issue}/attachments", ['url' => 'file:///etc/passwd'], $headers)->assertJsonValidationErrors('url');
+    $this->postJson("/api/{$account->id}/linear/issues/{$issue}/attachments", ['url' => 'https://example.com/'.str_repeat('a', 2050)], $headers)->assertJsonValidationErrors('url');
 
     Http::assertNothingSent();
 });

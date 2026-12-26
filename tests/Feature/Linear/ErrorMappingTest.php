@@ -2,6 +2,7 @@
 
 use App\Models\Account;
 use App\Models\User;
+use App\Services\LinearClient;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -98,4 +99,14 @@ test('an entity not found error maps to 404', function () {
     ], 200)]);
 
     $this->getJson("/api/{$account->id}/linear/issues/ENG-404", $headers)->assertNotFound();
+});
+
+test('the upstream request has a timeout and the logged body is truncated', function () {
+    expect(LinearClient::TIMEOUT_SECONDS)->toBe(15);
+
+    Log::spy();
+
+    linearViewerRequest(Http::response(str_repeat('x', 5000), 500))->assertStatus(502);
+
+    Log::shouldHaveReceived('warning')->once()->withArgs(fn (string $message, array $context) => strlen($context['body']) === 1000);
 });
