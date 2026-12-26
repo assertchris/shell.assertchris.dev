@@ -157,6 +157,7 @@ Then up to 3 agents run in parallel:
 ### Completed
 - Phase 1: Jira removed (deletion commit, migration added, suite green).
 - Phase 2: Linear foundation (migration, Account/factory, Filament, middleware arm, LinearClient + exceptions, LinearService::getViewer, cache TTLs, `GET /linear/viewer`, tests). TTLs checked against the official rate-limit page (2,500 req/hr, 3,000,000 complexity/hr per key); the page has no cache guidance beyond "avoid polling", so 60s/900s are kept.
+- Phase 3: shared groundwork (pagination, identifier resolution, per-issue/list/static cache tags, shared Resources, trait slots, marked route regions), Batch A (teams, states, users, issues core), Batch B (comments, labels, sub-issues, attachments, history), Batch C (docs, README, cross-cutting tests). Nothing was verified against live Linear (no API key); all tests use faked HTTP.
 - Scope grilled and fixed. Research is done for all three phases.
 
 ### In Progress
@@ -166,7 +167,7 @@ Then up to 3 agents run in parallel:
 - None
 
 ### To Do
-- Phase 3
+- None
 
 ## Technical Notes
 - The Linear API is GraphQL only: https://linear.app/docs/api/graphql. Auth and limits are at https://linear.app/docs/api-and-webhooks and https://linear.app/developers/rate-limiting.
@@ -200,7 +201,14 @@ Then up to 3 agents run in parallel:
 ### Tests
 - Delete the Jira tests. Add `tests/Feature/Linear/*`. Edit `ResponderCacheTest`, `DocPagesTest` and `EnsureServiceConnectedTest`.
 
+### Phase 3 files
+- Service: `LinearService` (shared helpers), traits `app/Services/Linear/ManagesIssues.php` and `ManagesIssueRelations.php`
+- Added: `app/Http/Responders/Api/Linear/*` (about 50), `app/Http/Resources/Linear/*` (User, Team, WorkflowState, Issue, SubIssue, Comment, Label, Attachment, IssueHistory), `app/Http/Requests/Linear/*`, `resources/docs/linear.md`
+- Edited: `routes/api.php`, `DocPagesService`, `README.md`, `ResponderCacheTest`, `DocPagesTest`
+- Tests: `tests/Feature/Linear/{Teams,Users,Issues,Comments,Labels,SubIssues,Attachments,IssueHistory}Test.php`
+
 ## Testing
+Phase 3: full suite green (486 tests), all with faked HTTP. Nothing was verified against live Linear because there is no API key.
 Phase 2: `tests/Feature/Linear`, `Middleware`, `LaravelCloud`, `Filament`, `Docs`, `ResponderCacheTest`, `AccountTest` pass (faked HTTP only; nothing verified against live Linear).
 
 ## Questions/Decisions Needed
@@ -224,6 +232,9 @@ Phase 2: `tests/Feature/Linear`, `Middleware`, `LaravelCloud`, `Filament`, `Docs
 
 - **Viewer cache TTL**: `getViewer()` uses the `static` (900s) TTL because teams change rarely
 - **GraphQL RATELIMITED in a 200**: no Retry-After header is available, so it defaults to 60
+
+- **Phase 3 batching**: service methods live in two traits to avoid concurrent edits to one file; `first` above 100 is clamped, not rejected
+- **Issue identifier cache**: ENG-123 to UUID mapping is cached for the issue TTL (60s) under the base tags only
 
 ## Session History
 
