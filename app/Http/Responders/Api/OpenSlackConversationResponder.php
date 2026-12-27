@@ -2,24 +2,20 @@
 
 namespace App\Http\Responders\Api;
 
+use App\Http\Requests\Slack\OpenConversationRequest;
 use App\Models\Account;
 use App\Services\SlackService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 class OpenSlackConversationResponder
 {
     public function __construct(public SlackService $slackService) {}
 
-    public function __invoke(Request $request, Account $account): JsonResponse
+    public function __invoke(OpenConversationRequest $request, Account $account): JsonResponse
     {
-        $request->validate([
-            'user_id' => ['required', 'string'],
-        ]);
-
         try {
-            $result = $this->slackService->openConversation($account, $request->input('user_id'));
+            $result = $this->slackService->openConversation($account, $request->validated('user_id'));
 
             return response()->json(['channel_id' => $result['channel_id']]);
         } catch (\Throwable $e) {

@@ -3,22 +3,18 @@
 namespace App\Http\Responders\Api\GitHub;
 
 use App\Exceptions\GitHub\GitHubRateLimitException;
+use App\Http\Requests\GitHub\ListReposRequest;
 use App\Http\Resources\GitHub\GitHubRepoResource;
 use App\Models\Account;
 use App\Services\GitHubService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class ListReposResponder
 {
-    public function __invoke(Request $request, Account $account): AnonymousResourceCollection|JsonResponse
+    public function __invoke(ListReposRequest $request, Account $account): AnonymousResourceCollection|JsonResponse
     {
-        $validated = $request->validate([
-            'per_page' => ['integer', 'min:1', 'max:100'],
-            'page' => ['integer', 'min:1'],
-            'type' => ['string', 'in:owner,member,all'],
-        ]);
+        $validated = $request->validated();
 
         $validated['per_page'] ??= 30;
         $validated['page'] ??= 1;
