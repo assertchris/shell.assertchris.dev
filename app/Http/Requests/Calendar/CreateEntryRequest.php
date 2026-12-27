@@ -19,11 +19,11 @@ class CreateEntryRequest extends FormRequest
             'description' => ['nullable', 'string'],
             'location' => ['nullable', 'string'],
             'start' => ['required', 'array'],
-            'start.dateTime' => ['required', 'string', 'date_format:Y-m-d\\TH:i:sP'],
-            'start.timeZone' => ['required', 'string'],
+            'start.date_time' => ['required', 'string', 'date_format:Y-m-d\\TH:i:sP'],
+            'start.time_zone' => ['required', 'string'],
             'end' => ['required', 'array'],
-            'end.dateTime' => ['required', 'string', 'date_format:Y-m-d\\TH:i:sP'],
-            'end.timeZone' => ['required', 'string'],
+            'end.date_time' => ['required', 'string', 'date_format:Y-m-d\\TH:i:sP'],
+            'end.time_zone' => ['required', 'string'],
         ];
     }
 
@@ -36,15 +36,15 @@ class CreateEntryRequest extends FormRequest
             'description.string' => 'The description must be a string.',
             'location.string' => 'The location must be a string.',
             'start.required' => 'The start field is required.',
-            'start.array' => 'The start must be an object with dateTime and timeZone.',
-            'start.dateTime.required' => 'The start.dateTime field is required.',
-            'start.dateTime.date_format' => 'The start.dateTime must be formatted like 2026-01-31T09:00:00+02:00.',
-            'start.timeZone.required' => 'The start.timeZone field is required.',
+            'start.array' => 'The start must be an object with date_time and time_zone.',
+            'start.date_time.required' => 'The start.date_time field is required.',
+            'start.date_time.date_format' => 'The start.date_time must be formatted like 2026-01-31T09:00:00+02:00.',
+            'start.time_zone.required' => 'The start.time_zone field is required.',
             'end.required' => 'The end field is required.',
-            'end.array' => 'The end must be an object with dateTime and timeZone.',
-            'end.dateTime.required' => 'The end.dateTime field is required.',
-            'end.dateTime.date_format' => 'The end.dateTime must be formatted like 2026-01-31T09:00:00+02:00.',
-            'end.timeZone.required' => 'The end.timeZone field is required.',
+            'end.array' => 'The end must be an object with date_time and time_zone.',
+            'end.date_time.required' => 'The end.date_time field is required.',
+            'end.date_time.date_format' => 'The end.date_time must be formatted like 2026-01-31T09:00:00+02:00.',
+            'end.time_zone.required' => 'The end.time_zone field is required.',
         ];
     }
 }

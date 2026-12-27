@@ -8,6 +8,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
 class UsageResource extends JsonResource
 {
     /**
+     * Passed through: the Laravel Cloud API documents its response keys as snake_case.
+     *
      * @return array<string, mixed>
      */
     public function toArray(Request $request): array

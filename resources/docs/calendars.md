@@ -143,11 +143,11 @@ Creates a new event on the account's primary Google Calendar.
 | `description` | string | Event description (optional) |
 | `location` | string | Event location (optional) |
 | `start` | object | Event start time (required) |
-| `start.dateTime` | string | RFC3339 date-time string, e.g. `2026-04-11T09:00:00+02:00` (required) |
-| `start.timeZone` | string | IANA time zone name, e.g. `Africa/Johannesburg` (required) |
+| `start.date_time` | string | RFC3339 date-time string, e.g. `2026-04-11T09:00:00+02:00` (required) |
+| `start.time_zone` | string | IANA time zone name, e.g. `Africa/Johannesburg` (required) |
 | `end` | object | Event end time (required) |
-| `end.dateTime` | string | RFC3339 date-time string (required) |
-| `end.timeZone` | string | IANA time zone name (required) |
+| `end.date_time` | string | RFC3339 date-time string (required) |
+| `end.time_zone` | string | IANA time zone name (required) |
 
 ```bash
 curl -s -X POST "https://your-domain.com/api/1/calendar" \
@@ -159,12 +159,12 @@ curl -s -X POST "https://your-domain.com/api/1/calendar" \
     "description": "Daily sync with the engineering team.",
     "location": "Google Meet",
     "start": {
-      "dateTime": "2026-04-11T09:00:00+02:00",
-      "timeZone": "Africa/Johannesburg"
+      "date_time": "2026-04-11T09:00:00+02:00",
+      "time_zone": "Africa/Johannesburg"
     },
     "end": {
-      "dateTime": "2026-04-11T09:30:00+02:00",
-      "timeZone": "Africa/Johannesburg"
+      "date_time": "2026-04-11T09:30:00+02:00",
+      "time_zone": "Africa/Johannesburg"
     }
   }'
 ```

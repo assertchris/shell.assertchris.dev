@@ -130,7 +130,7 @@ test('show calendar entry returns 200 with full shape', function () {
         'end' => '2026-04-10T09:30:00Z',
         'location' => 'Zoom',
         'attendees' => [
-            ['email' => 'alice@example.com', 'name' => 'Alice', 'responseStatus' => 'accepted'],
+            ['email' => 'alice@example.com', 'name' => 'Alice', 'response_status' => 'accepted'],
         ],
         'html_link' => 'https://calendar.google.com/event?eid=evt1',
     ];
@@ -154,7 +154,7 @@ test('show calendar entry returns 200 with full shape', function () {
         ->assertJsonPath('data.location', 'Zoom')
         ->assertJsonPath('data.attendees.0.email', 'alice@example.com')
         ->assertJsonPath('data.attendees.0.name', 'Alice')
-        ->assertJsonPath('data.attendees.0.responseStatus', 'accepted')
+        ->assertJsonPath('data.attendees.0.response_status', 'accepted')
         ->assertJsonPath('data.html_link', 'https://calendar.google.com/event?eid=evt1');
 });
 
@@ -217,8 +217,8 @@ test('create calendar entry returns 403 when write permission is disabled', func
 
     $this->postJson("/api/{$account->id}/calendar", [
         'summary' => 'New Meeting',
-        'start' => ['dateTime' => '2026-04-10T09:00:00+00:00', 'timeZone' => 'UTC'],
-        'end' => ['dateTime' => '2026-04-10T10:00:00+00:00', 'timeZone' => 'UTC'],
+        'start' => ['date_time' => '2026-04-10T09:00:00+00:00', 'time_zone' => 'UTC'],
+        'end' => ['date_time' => '2026-04-10T10:00:00+00:00', 'time_zone' => 'UTC'],
     ], [
         'Authorization' => 'Bearer '.$token->plainTextToken,
     ])
@@ -231,8 +231,8 @@ test('create calendar entry returns 422 for missing summary', function () {
     $token = $user->createToken('test');
 
     $this->postJson("/api/{$account->id}/calendar", [
-        'start' => ['dateTime' => '2026-04-10T09:00:00+00:00', 'timeZone' => 'UTC'],
-        'end' => ['dateTime' => '2026-04-10T10:00:00+00:00', 'timeZone' => 'UTC'],
+        'start' => ['date_time' => '2026-04-10T09:00:00+00:00', 'time_zone' => 'UTC'],
+        'end' => ['date_time' => '2026-04-10T10:00:00+00:00', 'time_zone' => 'UTC'],
     ], [
         'Authorization' => 'Bearer '.$token->plainTextToken,
     ])
@@ -240,20 +240,20 @@ test('create calendar entry returns 422 for missing summary', function () {
         ->assertJsonValidationErrors(['summary']);
 });
 
-test('create calendar entry returns 422 for bad dateTime format', function () {
+test('create calendar entry returns 422 for bad date_time format', function () {
     $user = User::factory()->create();
     $account = Account::factory()->withGoogleCalendar()->for($user)->create();
     $token = $user->createToken('test');
 
     $this->postJson("/api/{$account->id}/calendar", [
         'summary' => 'New Meeting',
-        'start' => ['dateTime' => 'not-a-date', 'timeZone' => 'UTC'],
-        'end' => ['dateTime' => '2026-04-10T10:00:00+00:00', 'timeZone' => 'UTC'],
+        'start' => ['date_time' => 'not-a-date', 'time_zone' => 'UTC'],
+        'end' => ['date_time' => '2026-04-10T10:00:00+00:00', 'time_zone' => 'UTC'],
     ], [
         'Authorization' => 'Bearer '.$token->plainTextToken,
     ])
         ->assertUnprocessable()
-        ->assertJsonValidationErrors(['start.dateTime']);
+        ->assertJsonValidationErrors(['start.date_time']);
 });
 
 test('create calendar entry returns 201 with correct shape', function () {
@@ -282,8 +282,8 @@ test('create calendar entry returns 201 with correct shape', function () {
         'summary' => 'New Meeting',
         'description' => 'A new event',
         'location' => 'Conference Room A',
-        'start' => ['dateTime' => '2026-04-10T09:00:00+00:00', 'timeZone' => 'UTC'],
-        'end' => ['dateTime' => '2026-04-10T10:00:00+00:00', 'timeZone' => 'UTC'],
+        'start' => ['date_time' => '2026-04-10T09:00:00+00:00', 'time_zone' => 'UTC'],
+        'end' => ['date_time' => '2026-04-10T10:00:00+00:00', 'time_zone' => 'UTC'],
     ], [
         'Authorization' => 'Bearer '.$token->plainTextToken,
     ])
@@ -309,8 +309,8 @@ test('create calendar entry returns 503 on service error', function () {
 
     $this->postJson("/api/{$account->id}/calendar", [
         'summary' => 'New Meeting',
-        'start' => ['dateTime' => '2026-04-10T09:00:00+00:00', 'timeZone' => 'UTC'],
-        'end' => ['dateTime' => '2026-04-10T10:00:00+00:00', 'timeZone' => 'UTC'],
+        'start' => ['date_time' => '2026-04-10T09:00:00+00:00', 'time_zone' => 'UTC'],
+        'end' => ['date_time' => '2026-04-10T10:00:00+00:00', 'time_zone' => 'UTC'],
     ], [
         'Authorization' => 'Bearer '.$token->plainTextToken,
     ])

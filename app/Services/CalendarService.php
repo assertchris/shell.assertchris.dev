@@ -100,8 +100,8 @@ class CalendarService
     }
 
     /**
-     * @param  array{summary: string, description?: string|null, location?: string|null, start: array{dateTime: string, timeZone: string}, end: array{dateTime: string, timeZone: string}}  $data
-     * @return array{id: string, title: string, description: string|null, start: string|null, end: string|null, location: string|null, attendees: array<int, array{email: string, name: string|null, responseStatus: string|null}>, html_link: string|null}
+     * @param  array{summary: string, description?: string|null, location?: string|null, start: array{date_time: string, time_zone: string}, end: array{date_time: string, time_zone: string}}  $data
+     * @return array{id: string, title: string, description: string|null, start: string|null, end: string|null, location: string|null, attendees: array<int, array{email: string, name: string|null, response_status: string|null}>, html_link: string|null}
      */
     public function createEntry(Account $account, array $data): array
     {
@@ -128,13 +128,13 @@ class CalendarService
         }
 
         $start = new EventDateTime;
-        $start->setDateTime($data['start']['dateTime']);
-        $start->setTimeZone($data['start']['timeZone']);
+        $start->setDateTime($data['start']['date_time']);
+        $start->setTimeZone($data['start']['time_zone']);
         $event->setStart($start);
 
         $end = new EventDateTime;
-        $end->setDateTime($data['end']['dateTime']);
-        $end->setTimeZone($data['end']['timeZone']);
+        $end->setDateTime($data['end']['date_time']);
+        $end->setTimeZone($data['end']['time_zone']);
         $event->setEnd($end);
 
         $created = $calendar->events->insert('primary', $event);
@@ -143,7 +143,7 @@ class CalendarService
             fn ($attendee) => [
                 'email' => $attendee->getEmail(),
                 'name' => $attendee->getDisplayName(),
-                'responseStatus' => $attendee->getResponseStatus(),
+                'response_status' => $attendee->getResponseStatus(),
             ],
             $created->getAttendees() ?? []
         );
@@ -161,7 +161,7 @@ class CalendarService
     }
 
     /**
-     * @return array{id: string, title: string, description: string|null, start: string|null, end: string|null, location: string|null, attendees: array<int, array{email: string, name: string|null, responseStatus: string|null}>, html_link: string|null}
+     * @return array{id: string, title: string, description: string|null, start: string|null, end: string|null, location: string|null, attendees: array<int, array{email: string, name: string|null, response_status: string|null}>, html_link: string|null}
      */
     public function getEntry(Account $account, string $eventId): array
     {
@@ -177,7 +177,7 @@ class CalendarService
                 fn ($attendee) => [
                     'email' => $attendee->getEmail(),
                     'name' => $attendee->getDisplayName(),
-                    'responseStatus' => $attendee->getResponseStatus(),
+                    'response_status' => $attendee->getResponseStatus(),
                 ],
                 $event->getAttendees() ?? []
             );
