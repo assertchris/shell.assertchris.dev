@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Exceptions\Linear\LinearAuthException;
 use App\Exceptions\Linear\LinearClientException;
+use App\Exceptions\Linear\LinearNotFoundException;
 use App\Exceptions\Linear\LinearRateLimitException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
@@ -93,7 +94,7 @@ class LinearClient
         $messages = implode('; ', array_map(fn (array $error) => (string) ($error['message'] ?? 'Unknown error'), $errors));
 
         if (preg_match('/entity not found/i', $messages) === 1) {
-            throw new LinearClientException(404, $messages);
+            throw new LinearNotFoundException($messages);
         }
 
         throw new LinearClientException($status, $messages);

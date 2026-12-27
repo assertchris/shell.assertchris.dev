@@ -3,6 +3,7 @@
 namespace App\Services\Linear;
 
 use App\Exceptions\Linear\LinearClientException;
+use App\Exceptions\Linear\LinearNotFoundException;
 use Illuminate\Validation\ValidationException;
 
 trait ManagesIssues
@@ -106,7 +107,7 @@ trait ManagesIssues
             GRAPHQL, ['id' => $teamId]);
 
         if (empty($data['team'])) {
-            abort(404);
+            throw new LinearNotFoundException;
         }
 
         return $data['team']['states']['nodes'] ?? [];
@@ -127,7 +128,7 @@ trait ManagesIssues
             }
         }
 
-        abort(404);
+        throw new LinearNotFoundException;
     }
 
     /**
@@ -326,7 +327,7 @@ trait ManagesIssues
             GRAPHQL, ['id' => $issueId]);
 
         if (empty($data['issue'])) {
-            abort(404);
+            throw new LinearNotFoundException;
         }
 
         return $data['issue'];
@@ -409,7 +410,7 @@ trait ManagesIssues
         $issueId = $this->resolveIssueId($identifier);
 
         if ($stateId === null) {
-            $teamId = $this->getIssue($issueId)['team']['id'] ?? abort(404);
+            $teamId = $this->getIssue($issueId)['team']['id'] ?? throw new LinearNotFoundException;
 
             foreach ($this->workflowStatesForTeamId($teamId) as $state) {
                 if (strcasecmp((string) ($state['name'] ?? ''), (string) $stateName) === 0) {
@@ -440,7 +441,7 @@ trait ManagesIssues
      */
     public function assignIssueToViewer(string $identifier): array
     {
-        $viewerId = $this->getViewer()['viewer']['id'] ?? abort(404);
+        $viewerId = $this->getViewer()['viewer']['id'] ?? throw new LinearNotFoundException;
 
         return $this->assignIssue($identifier, $viewerId);
     }
@@ -513,7 +514,7 @@ trait ManagesIssues
     protected function mutationIssue(?array $payload, string $key = 'issue'): array
     {
         if (empty($payload['success']) || empty($payload[$key])) {
-            throw new LinearClientException(200, 'Linear did not apply the change.');
+            throw new LinearClientException(502, 'Linear did not apply the change.');
         }
 
         return $payload[$key];

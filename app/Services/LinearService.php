@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use AC\LaravelTaggedCache\TaggedCache;
+use App\Exceptions\Linear\LinearNotFoundException;
 use App\Models\Account;
 use App\Services\Linear\ManagesIssueRelations;
 use App\Services\Linear\ManagesIssues;
@@ -171,7 +172,7 @@ class LinearService
             GRAPHQL, ['id' => $identifier]));
 
         if (empty($data['issue']['id'])) {
-            abort(404);
+            throw new LinearNotFoundException;
         }
 
         return $data['issue']['id'];
