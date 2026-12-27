@@ -7,10 +7,10 @@ use Illuminate\Support\Facades\Http;
 uses(RefreshDatabase::class);
 
 test('create issue defaults to the only viewer team', function () {
-    Http::fake(['https://api.linear.app/*' => Http::sequence()
+    fakeLinear(Http::sequence()
         ->push(linearViewerData(1), 200)
         ->push(['data' => ['issueCreate' => ['success' => true, 'issue' => linearIssueNode()]]], 200),
-    ]);
+    );
     [$account, $headers] = linearIssuesSetup();
 
     $this->postJson("/api/{$account->id}/linear/issues", ['title' => 'Fix it', 'priority' => 2, 'label_ids' => ['l-1']], $headers)
@@ -23,7 +23,7 @@ test('create issue defaults to the only viewer team', function () {
 });
 
 test('create issue with an explicit team skips the viewer lookup', function () {
-    Http::fake(['https://api.linear.app/*' => Http::response(['data' => ['issueCreate' => ['success' => true, 'issue' => linearIssueNode()]]], 200)]);
+    fakeLinear(Http::response(['data' => ['issueCreate' => ['success' => true, 'issue' => linearIssueNode()]]], 200));
     [$account, $headers] = linearIssuesSetup();
 
     $this->postJson("/api/{$account->id}/linear/issues", ['title' => 'Fix it', 'team_id' => '99999999-9999-9999-9999-999999999999', 'assignee_id' => 'u-1', 'parent_id' => '88888888-8888-8888-8888-888888888888'], $headers)->assertCreated();
@@ -35,7 +35,7 @@ test('create issue with an explicit team skips the viewer lookup', function () {
 });
 
 test('create issue fails with team names and ids when the viewer has several teams', function () {
-    Http::fake(['https://api.linear.app/*' => Http::response(linearViewerData(2), 200)]);
+    fakeLinear(Http::response(linearViewerData(2), 200));
     [$account, $headers] = linearIssuesSetup();
 
     $response = $this->postJson("/api/{$account->id}/linear/issues", ['title' => 'Fix it'], $headers)
@@ -57,11 +57,11 @@ test('create issue validates the title and priority', function () {
 });
 
 test('create issue busts cached issue lists', function () {
-    Http::fake(['https://api.linear.app/*' => Http::sequence()
+    fakeLinear(Http::sequence()
         ->push(['data' => ['viewer' => ['assignedIssues' => linearConnection([])]]], 200)
         ->push(['data' => ['issueCreate' => ['success' => true, 'issue' => linearIssueNode()]]], 200)
         ->push(['data' => ['viewer' => ['assignedIssues' => linearConnection([linearIssueNode()])]]], 200),
-    ]);
+    );
     [$account, $headers] = linearIssuesSetup();
 
     $this->getJson("/api/{$account->id}/linear/issues", $headers)->assertJsonCount(0, 'data');
@@ -70,7 +70,7 @@ test('create issue busts cached issue lists', function () {
 });
 
 test('create issue resolves a team key and parent identifier to uuids', function () {
-    Http::fake(['https://api.linear.app/*' => function (Request $request) {
+    fakeLinear(function (Request $request) {
         $query = $request['query'];
 
         if (str_contains($query, 'query Viewer')) {
@@ -82,7 +82,7 @@ test('create issue resolves a team key and parent identifier to uuids', function
         }
 
         return Http::response(['data' => ['issueCreate' => ['success' => true, 'issue' => linearIssueNode()]]], 200);
-    }]);
+    });
     [$account, $headers] = linearIssuesSetup();
 
     $this->postJson("/api/{$account->id}/linear/issues", ['title' => 'Child', 'team_id' => 'OPS', 'parent_id' => 'ENG-12'], $headers)->assertCreated();
@@ -94,11 +94,11 @@ test('create issue resolves a team key and parent identifier to uuids', function
 
 test('create issue with a parent busts the parent issue cache', function () {
     $parent = '77777777-7777-7777-7777-777777777777';
-    Http::fake(['https://api.linear.app/*' => Http::sequence()
+    fakeLinear(Http::sequence()
         ->push(['data' => ['issue' => linearIssueNode(['title' => 'Parent v1'])]], 200)
         ->push(['data' => ['issueCreate' => ['success' => true, 'issue' => linearIssueNode()]]], 200)
         ->push(['data' => ['issue' => linearIssueNode(['title' => 'Parent v2'])]], 200),
-    ]);
+    );
     [$account, $headers] = linearIssuesSetup();
 
     $this->getJson("/api/{$account->id}/linear/issues/{$parent}", $headers)->assertJsonPath('data.title', 'Parent v1');

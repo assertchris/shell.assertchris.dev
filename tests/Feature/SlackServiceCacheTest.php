@@ -2,6 +2,7 @@
 
 use AC\LaravelTaggedCache\TaggedCache;
 use App\Models\Account;
+use App\Models\User;
 use App\Services\SlackService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Config;
@@ -107,5 +108,31 @@ test('SlackService account tag flush clears all slack caches', function () {
 
     expect(
         TaggedCache::for(tags: ['slack', "slack:{$account->id}"], context: ['type' => 'users', 'cursor' => null])->get()
+    )->toBeNull();
+});
+
+test('sendSlackMessage flushes channel-scoped slack tag', function () {
+    $user = User::factory()->create();
+    $account = Account::factory()->withSlack()->for($user)->create();
+    $headers = ['Authorization' => 'Bearer '.$user->createToken('test')->plainTextToken];
+
+    TaggedCache::for(
+        tags: ['slack', "slack:{$account->id}", "slack:{$account->id}:channel:C001"],
+        context: ['type' => 'messages', 'channelId' => 'C001'],
+    )->put(['messages' => []], now()->addMinutes(5));
+
+    expect(
+        TaggedCache::for(tags: ['slack', "slack:{$account->id}", "slack:{$account->id}:channel:C001"], context: ['type' => 'messages', 'channelId' => 'C001'])->get()
+    )->not->toBeNull();
+
+    $this->mock(SlackService::class, function ($mock) {
+        $mock->shouldReceive('sendMessage')->once()->andReturn(['ok' => true, 'ts' => '1234567890.000100']);
+    });
+
+    $this->postJson("/api/slack/{$account->id}/channels/C001/messages", ['text' => 'Hi'], $headers)
+        ->assertSuccessful();
+
+    expect(
+        TaggedCache::for(tags: ['slack', "slack:{$account->id}", "slack:{$account->id}:channel:C001"], context: ['type' => 'messages', 'channelId' => 'C001'])->get()
     )->toBeNull();
 });

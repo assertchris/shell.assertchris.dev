@@ -32,7 +32,7 @@ function linearTeamsViewerFake(): array
 }
 
 test('list teams returns the viewer member teams', function () {
-    Http::fake(['https://api.linear.app/*' => Http::response(linearTeamsViewerFake(), 200)]);
+    fakeLinear(Http::response(linearTeamsViewerFake(), 200));
     [$account, $headers] = linearTeamsSetup();
 
     $this->getJson("/api/{$account->id}/linear/teams", $headers)
@@ -44,7 +44,7 @@ test('list teams returns the viewer member teams', function () {
 });
 
 test('list teams filters by name or key', function () {
-    Http::fake(['https://api.linear.app/*' => Http::response(linearTeamsViewerFake(), 200)]);
+    fakeLinear(Http::response(linearTeamsViewerFake(), 200));
     [$account, $headers] = linearTeamsSetup();
 
     $this->getJson("/api/{$account->id}/linear/teams?q=oper", $headers)->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.key', 'OPS');
@@ -62,9 +62,9 @@ test('list teams validates the query', function () {
 });
 
 test('list team states returns workflow states and is cached', function () {
-    Http::fake(['https://api.linear.app/*' => Http::response(['data' => ['team' => ['states' => ['nodes' => [
+    fakeLinear(Http::response(['data' => ['team' => ['states' => ['nodes' => [
         ['id' => 'state-1', 'name' => 'Todo', 'type' => 'unstarted', 'position' => 1, 'color' => '#fff'],
-    ]]]]], 200)]);
+    ]]]]], 200));
     [$account, $headers] = linearTeamsSetup();
     $teamId = '11111111-1111-1111-1111-111111111111';
 
@@ -80,10 +80,10 @@ test('list team states returns workflow states and is cached', function () {
 });
 
 test('list team states resolves a team key through the viewer teams', function () {
-    Http::fake(['https://api.linear.app/*' => Http::sequence()
+    fakeLinear(Http::sequence()
         ->push(linearTeamsViewerFake(), 200)
         ->push(['data' => ['team' => ['states' => ['nodes' => []]]]], 200),
-    ]);
+    );
     [$account, $headers] = linearTeamsSetup();
 
     $this->getJson("/api/{$account->id}/linear/teams/eng/states", $headers)->assertOk();
@@ -92,7 +92,7 @@ test('list team states resolves a team key through the viewer teams', function (
 });
 
 test('list team states 404s for an unknown team key', function () {
-    Http::fake(['https://api.linear.app/*' => Http::response(linearTeamsViewerFake(), 200)]);
+    fakeLinear(Http::response(linearTeamsViewerFake(), 200));
     [$account, $headers] = linearTeamsSetup();
 
     $this->getJson("/api/{$account->id}/linear/teams/nope/states", $headers)->assertNotFound();

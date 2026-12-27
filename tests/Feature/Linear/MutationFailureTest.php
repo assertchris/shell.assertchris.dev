@@ -21,7 +21,7 @@ dataset('linear mutations that return no entity', [
 ]);
 
 test('a mutation that reports failure and returns no entity yields 502', function (string $method, string $uri, array $body, string $field, bool $success) {
-    Http::fake(['https://api.linear.app/*' => function (Request $request) use ($field, $success) {
+    fakeLinear(function (Request $request) use ($field, $success) {
         if (str_contains($request['query'], 'IssueTeam')) {
             return Http::response(['data' => ['issue' => ['team' => ['id' => 'team-9']]]], 200);
         }
@@ -31,7 +31,7 @@ test('a mutation that reports failure and returns no entity yields 502', functio
         }
 
         return Http::response(['data' => []], 200);
-    }]);
+    });
 
     $user = User::factory()->create();
     $account = Account::factory()->withLinear()->for($user)->create();

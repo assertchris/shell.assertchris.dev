@@ -15,23 +15,9 @@ if (! function_exists('relationSetup')) {
      */
     function relationSetup(array $responses): array
     {
-        Http::fake(['https://api.linear.app/*' => function (Request $request) use ($responses) {
-            $query = $request['query'];
+        fakeLinearOperations($responses);
 
-            foreach ($responses as $needle => $data) {
-                if (str_contains($query, $needle)) {
-                    return Http::response(['data' => $data], 200);
-                }
-            }
-
-            return Http::response(['data' => []], 200);
-        }]);
-
-        $user = User::factory()->create();
-        $account = Account::factory()->withLinear()->for($user)->create();
-        $token = $user->createToken('test');
-
-        return [$account, ['Authorization' => 'Bearer '.$token->plainTextToken]];
+        return linearIssuesSetup();
     }
 }
 
@@ -181,7 +167,7 @@ test('remove label flushes the issue cache', function () use ($issue) {
 });
 
 test('remove label for a missing entity maps to 404', function () use ($issue) {
-    Http::fake(['https://api.linear.app/*' => Http::response(['errors' => [['message' => 'Entity not found: IssueLabel']]], 200)]);
+    fakeLinear(Http::response(['errors' => [['message' => 'Entity not found: IssueLabel']]], 200));
     $user = User::factory()->create();
     $account = Account::factory()->withLinear()->for($user)->create();
     $headers = ['Authorization' => 'Bearer '.$user->createToken('test')->plainTextToken];

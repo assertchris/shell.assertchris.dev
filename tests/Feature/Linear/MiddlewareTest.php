@@ -55,9 +55,9 @@ test('linear routes return 404 when linear_used is true but token is null', func
 });
 
 test('linear routes return 200 when account is fully connected', function () {
-    Http::fake(['https://api.linear.app/*' => Http::response([
+    fakeLinear(Http::response([
         'data' => ['viewer' => ['id' => 'user-1', 'teams' => ['nodes' => []]]],
-    ], 200)]);
+    ], 200));
 
     $user = User::factory()->create();
     $account = Account::factory()->withLinear()->for($user)->create();
