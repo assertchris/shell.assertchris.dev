@@ -47,6 +47,19 @@ class Account extends Model
     ];
 
     /**
+     * @var list<string>
+     */
+    protected $hidden = [
+        'mail_password',
+        'google_calendar_access_token',
+        'google_calendar_refresh_token',
+        'slack_access_token',
+        'github_pat',
+        'laravel_cloud_api_token',
+        'linear_api_token',
+    ];
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array
