@@ -4,14 +4,13 @@ namespace App\Http\Responders\Api\GitHub;
 
 use App\Http\Resources\GitHub\GitHubNotificationResource;
 use App\Models\Account;
-use App\Services\GitHubService;
 use Illuminate\Http\Request;
 
 class GetNotificationResponder
 {
     public function __invoke(Request $request, Account $account, string $thread_id): GitHubNotificationResource
     {
-        $data = (new GitHubService($account))->notification($thread_id);
+        $data = $account->github()->notification($thread_id);
 
         if (empty($data)) {
             abort(404);

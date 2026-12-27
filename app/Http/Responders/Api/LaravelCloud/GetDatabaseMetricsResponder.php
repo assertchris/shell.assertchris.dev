@@ -4,7 +4,6 @@ namespace App\Http\Responders\Api\LaravelCloud;
 
 use App\Http\Resources\LaravelCloud\MetricsResource;
 use App\Models\Account;
-use App\Services\LaravelCloudService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -14,7 +13,7 @@ class GetDatabaseMetricsResponder
     {
         $query = $request->only(['period']);
 
-        $data = (new LaravelCloudService($account))->getDatabaseMetrics($database, $query);
+        $data = $account->laravelCloud()->getDatabaseMetrics($database, $query);
 
         if (empty($data)) {
             abort(404);

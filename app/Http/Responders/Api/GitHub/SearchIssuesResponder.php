@@ -6,7 +6,6 @@ use App\Http\Requests\GitHub\SearchIssuesRequest;
 use App\Http\Resources\GitHub\GitHubPullResource;
 use App\Http\Resources\GitHub\GitHubSearchResource;
 use App\Models\Account;
-use App\Services\GitHubService;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class SearchIssuesResponder
@@ -20,7 +19,7 @@ class SearchIssuesResponder
             'per_page' => $validated['per_page'] ?? null,
         ]);
 
-        $data = (new GitHubService($account))->searchIssues($validated['q'], $params);
+        $data = $account->github()->searchIssues($validated['q'], $params);
 
         return (new GitHubSearchResource($data, GitHubPullResource::collection($data['items'] ?? [])))->respond();
     }

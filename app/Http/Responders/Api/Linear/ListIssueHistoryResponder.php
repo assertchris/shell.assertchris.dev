@@ -12,7 +12,7 @@ class ListIssueHistoryResponder
 {
     public function __invoke(ListIssueRelationRequest $request, Account $account, string $identifier): AnonymousResourceCollection
     {
-        ['nodes' => $nodes, 'pageInfo' => $pageInfo] = (new LinearService($account))->listHistory($identifier, $request->validated());
+        ['nodes' => $nodes, 'pageInfo' => $pageInfo] = $account->linear()->listHistory($identifier, $request->validated());
 
         return IssueHistoryResource::collection($nodes)->additional(LinearService::pageMeta($pageInfo));
     }

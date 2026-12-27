@@ -12,7 +12,7 @@ class ListChildrenResponder
 {
     public function __invoke(ListIssueRelationRequest $request, Account $account, string $identifier): AnonymousResourceCollection
     {
-        ['nodes' => $nodes, 'pageInfo' => $pageInfo] = (new LinearService($account))->listChildren($identifier, $request->validated());
+        ['nodes' => $nodes, 'pageInfo' => $pageInfo] = $account->linear()->listChildren($identifier, $request->validated());
 
         return SubIssueResource::collection($nodes)->additional(LinearService::pageMeta($pageInfo));
     }

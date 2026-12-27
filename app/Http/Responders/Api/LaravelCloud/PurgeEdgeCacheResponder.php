@@ -4,7 +4,6 @@ namespace App\Http\Responders\Api\LaravelCloud;
 
 use App\Http\Requests\LaravelCloud\PurgeEdgeCacheRequest;
 use App\Models\Account;
-use App\Services\LaravelCloudService;
 use Illuminate\Http\JsonResponse;
 
 class PurgeEdgeCacheResponder
@@ -13,7 +12,7 @@ class PurgeEdgeCacheResponder
     {
         $validated = $request->validated();
 
-        $data = (new LaravelCloudService($account))->purgeEdgeCache($environment, $validated);
+        $data = $account->laravelCloud()->purgeEdgeCache($environment, $validated);
 
         return response()->json($data);
     }

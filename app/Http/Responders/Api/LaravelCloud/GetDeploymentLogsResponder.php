@@ -5,7 +5,6 @@ namespace App\Http\Responders\Api\LaravelCloud;
 use App\Http\Requests\LaravelCloud\GetDeploymentLogsRequest;
 use App\Http\Resources\LaravelCloud\LogResource;
 use App\Models\Account;
-use App\Services\LaravelCloudService;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class GetDeploymentLogsResponder
@@ -14,7 +13,7 @@ class GetDeploymentLogsResponder
     {
         $query = $request->only(['from', 'to', 'cursor']);
 
-        $data = (new LaravelCloudService($account))->getDeploymentLogs($deployment, $query);
+        $data = $account->laravelCloud()->getDeploymentLogs($deployment, $query);
 
         return LogResource::collection($data['data'] ?? []);
     }

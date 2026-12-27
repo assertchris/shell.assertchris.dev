@@ -12,7 +12,7 @@ class ListUsersResponder
 {
     public function __invoke(ListUsersRequest $request, Account $account): AnonymousResourceCollection
     {
-        $page = (new LinearService($account))->listUsers($request->validated());
+        $page = $account->linear()->listUsers($request->validated());
 
         return UserResource::collection($page['nodes'])->additional(LinearService::pageMeta($page['pageInfo']));
     }

@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use AC\LaravelTaggedCache\TaggedCache;
+use App\Services\GitHubService;
+use App\Services\LaravelCloudService;
 use App\Services\LinearService;
 use Database\Factories\AccountFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -93,7 +95,7 @@ class Account extends Model
     {
         static::saved(function (Account $account): void {
             if ($account->wasChanged(['linear_api_token', 'linear_used'])) {
-                (new LinearService($account))->flushAccountCache();
+                $account->linear()->flushAccountCache();
             }
         });
     }
@@ -102,6 +104,21 @@ class Account extends Model
     {
         return TaggedCache::for(tags: ['accounts'], context: ['id' => (int) $value])
             ->remember(config('cache.ttl.models'), fn () => static::find($value));
+    }
+
+    public function github(): GitHubService
+    {
+        return app()->make(GitHubService::class, ['account' => $this]);
+    }
+
+    public function laravelCloud(): LaravelCloudService
+    {
+        return app()->make(LaravelCloudService::class, ['account' => $this]);
+    }
+
+    public function linear(): LinearService
+    {
+        return app()->make(LinearService::class, ['account' => $this]);
     }
 
     public function user(): BelongsTo

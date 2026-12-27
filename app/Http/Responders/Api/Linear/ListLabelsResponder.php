@@ -12,7 +12,7 @@ class ListLabelsResponder
 {
     public function __invoke(ListLabelsRequest $request, Account $account): AnonymousResourceCollection
     {
-        ['nodes' => $nodes, 'pageInfo' => $pageInfo] = (new LinearService($account))->listLabels($request->validated());
+        ['nodes' => $nodes, 'pageInfo' => $pageInfo] = $account->linear()->listLabels($request->validated());
 
         return LabelResource::collection($nodes)->additional(LinearService::pageMeta($pageInfo));
     }
