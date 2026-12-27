@@ -38,7 +38,7 @@ test('list users returns trimmed users with paging meta', function () {
     $this->getJson("/api/{$account->id}/linear/users", $headers)
         ->assertOk()
         ->assertExactJson([
-            'data' => [['id' => 'u-1', 'name' => 'Ada Lovelace', 'displayName' => 'ada', 'email' => 'ada@example.com', 'active' => true]],
+            'data' => [['id' => 'u-1', 'name' => 'Ada Lovelace', 'display_name' => 'ada', 'email' => 'ada@example.com', 'active' => true]],
             'meta' => ['next_cursor' => 'cursor-1', 'has_next_page' => true],
         ]);
 });

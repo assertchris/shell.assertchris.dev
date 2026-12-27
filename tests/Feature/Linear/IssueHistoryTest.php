@@ -114,9 +114,9 @@ test('history list shapes the resource', function () use ($issue) {
 
     $this->getJson("/api/{$account->id}/linear/issues/{$issue}/history", $headers)
         ->assertJsonPath('data.0.actor.name', 'Ada')
-        ->assertJsonPath('data.0.toState.name', 'Done')
-        ->assertJsonPath('data.0.addedLabels.0.name', 'Bug')
-        ->assertJsonPath('data.0.removedLabels', []);
+        ->assertJsonPath('data.0.to_state.name', 'Done')
+        ->assertJsonPath('data.0.added_labels.0.name', 'Bug')
+        ->assertJsonPath('data.0.removed_labels', []);
 });
 
 test('history query selects the archived field exposed by IssueHistory', function () use ($issue) {

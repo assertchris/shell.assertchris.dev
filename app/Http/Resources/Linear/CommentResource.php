@@ -16,9 +16,9 @@ class CommentResource extends JsonResource
             'id' => $this->resource['id'] ?? null,
             'body' => $this->resource['body'] ?? null,
             'url' => $this->resource['url'] ?? null,
-            'createdAt' => $this->resource['createdAt'] ?? null,
-            'updatedAt' => $this->resource['updatedAt'] ?? null,
-            'parentId' => $this->resource['parent']['id'] ?? null,
+            'created_at' => $this->resource['createdAt'] ?? null,
+            'updated_at' => $this->resource['updatedAt'] ?? null,
+            'parent_id' => $this->resource['parent']['id'] ?? null,
             'user' => isset($this->resource['user']) ? new UserResource($this->resource['user']) : null,
         ];
     }

@@ -116,7 +116,7 @@ test('comment list shapes the resource', function () use ($issue) {
 
     $this->getJson("/api/{$account->id}/linear/issues/{$issue}/comments", $headers)
         ->assertJsonPath('data.0.body', 'Hi')
-        ->assertJsonPath('data.0.parentId', 'c0')
+        ->assertJsonPath('data.0.parent_id', 'c0')
         ->assertJsonPath('data.0.user.name', 'Ada');
 });
 
@@ -126,7 +126,7 @@ test('create comment posts a comment and supports replies', function () use ($is
     $this->postJson("/api/{$account->id}/linear/issues/{$issue}/comments", ['body' => 'Reply', 'parent_id' => 'c1'], $headers)
         ->assertCreated()
         ->assertJsonPath('data.id', 'c2')
-        ->assertJsonPath('data.parentId', 'c1');
+        ->assertJsonPath('data.parent_id', 'c1');
 
     Http::assertSent(fn (Request $request) => relationVariables($request)['input'] === ['issueId' => $issue, 'body' => 'Reply', 'parentId' => 'c1']);
 });

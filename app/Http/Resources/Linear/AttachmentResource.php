@@ -17,8 +17,8 @@ class AttachmentResource extends JsonResource
             'title' => $this->resource['title'] ?? null,
             'subtitle' => $this->resource['subtitle'] ?? null,
             'url' => $this->resource['url'] ?? null,
-            'createdAt' => $this->resource['createdAt'] ?? null,
-            'updatedAt' => $this->resource['updatedAt'] ?? null,
+            'created_at' => $this->resource['createdAt'] ?? null,
+            'updated_at' => $this->resource['updatedAt'] ?? null,
             'creator' => isset($this->resource['creator']) ? new UserResource($this->resource['creator']) : null,
         ];
     }

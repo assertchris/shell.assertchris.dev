@@ -33,7 +33,7 @@ test('get viewer returns profile and member teams', function () {
         ->assertExactJson(['data' => [
             'id' => 'user-1',
             'name' => 'Ada Lovelace',
-            'displayName' => 'ada',
+            'display_name' => 'ada',
             'email' => 'ada@example.com',
             'teams' => [['id' => 'team-1', 'key' => 'ENG', 'name' => 'Engineering']],
         ]]);

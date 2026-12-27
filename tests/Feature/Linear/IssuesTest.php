@@ -53,12 +53,12 @@ function linearIssueResource(array $overrides = []): array
         'title' => 'Fix it',
         'url' => 'https://linear.app/x/issue/ENG-1',
         'priority' => 2,
-        'priorityLabel' => 'High',
+        'priority_label' => 'High',
         'state' => ['id' => 's-1', 'name' => 'Todo', 'type' => 'unstarted'],
         'team' => ['id' => 't-1', 'key' => 'ENG', 'name' => 'Engineering'],
-        'createdAt' => '2026-01-01T00:00:00Z',
-        'updatedAt' => '2026-01-02T00:00:00Z',
-        'archivedAt' => null,
+        'created_at' => '2026-01-01T00:00:00Z',
+        'updated_at' => '2026-01-02T00:00:00Z',
+        'archived_at' => null,
         ...$overrides,
     ];
 }
@@ -206,7 +206,7 @@ test('get issue honours the include parameter', function () {
         ->assertOk()
         ->assertJsonPath('data.description', 'Details')
         ->assertJsonPath('data.labels.0.name', 'bug')
-        ->assertJsonPath('data.assignee', ['id' => 'u-1', 'name' => 'Ada', 'displayName' => 'ada'])
+        ->assertJsonPath('data.assignee', ['id' => 'u-1', 'name' => 'Ada', 'display_name' => 'ada'])
         ->assertJsonPath('data.parent', null);
 
     Http::assertSent(fn (Request $request) => str_contains($request['query'], 'description') && str_contains($request['query'], 'labels {'));
@@ -392,10 +392,10 @@ test('archive and unarchive call the matching mutations and bust the cache', fun
     [$account, $headers] = linearIssuesSetup();
     $base = "/api/{$account->id}/linear/issues/".LINEAR_ISSUE_UUID;
 
-    $this->getJson($base, $headers)->assertJsonPath('data.archivedAt', null);
-    $this->postJson("{$base}/archive", [], $headers)->assertOk()->assertJsonPath('data.archivedAt', '2026-02-01T00:00:00Z');
-    $this->getJson($base, $headers)->assertJsonPath('data.archivedAt', '2026-02-01T00:00:00Z');
-    $this->postJson("{$base}/unarchive", [], $headers)->assertOk()->assertJsonPath('data.archivedAt', null);
+    $this->getJson($base, $headers)->assertJsonPath('data.archived_at', null);
+    $this->postJson("{$base}/archive", [], $headers)->assertOk()->assertJsonPath('data.archived_at', '2026-02-01T00:00:00Z');
+    $this->getJson($base, $headers)->assertJsonPath('data.archived_at', '2026-02-01T00:00:00Z');
+    $this->postJson("{$base}/unarchive", [], $headers)->assertOk()->assertJsonPath('data.archived_at', null);
 
     Http::assertSent(fn (Request $request) => str_contains($request['query'] ?? '', 'issueArchive'));
     Http::assertSent(fn (Request $request) => str_contains($request['query'] ?? '', 'issueUnarchive'));
