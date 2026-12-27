@@ -4,11 +4,8 @@ namespace App\Filament\Resources\AccessTokenResource\Pages;
 
 use App\Filament\Resources\AccessTokenResource;
 use Carbon\Carbon;
-use Filament\Forms\Components\DateTimePicker;
-use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\CreateRecord;
-use Filament\Schemas\Schema;
 use Illuminate\Database\Eloquent\Model;
 
 class CreateAccessToken extends CreateRecord
@@ -16,22 +13,6 @@ class CreateAccessToken extends CreateRecord
     protected static string $resource = AccessTokenResource::class;
 
     protected static bool $canCreateAnother = false;
-
-    public function form(Schema $schema): Schema
-    {
-        return $schema
-            ->columns(2)
-            ->components([
-                TextInput::make('name')
-                    ->required()
-                    ->maxLength(255)
-                    ->columnSpanFull(),
-                DateTimePicker::make('expires_at')
-                    ->label('Expires at')
-                    ->helperText('Leave blank for a token that never expires.')
-                    ->columnSpanFull(),
-            ]);
-    }
 
     protected function handleRecordCreation(array $data): Model
     {
