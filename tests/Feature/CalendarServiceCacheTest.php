@@ -2,6 +2,7 @@
 
 use AC\LaravelTaggedCache\TaggedCache;
 use App\Models\Account;
+use App\Models\User;
 use App\Services\CalendarService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Config;
@@ -95,5 +96,45 @@ test('CalendarService account tag flush clears getEntry cache', function () {
             tags: ['calendar', "calendar:{$account->id}"],
             context: ['type' => 'event', 'eventId' => 'evt1'],
         )->get()
+    )->toBeNull();
+});
+
+test('createCalendarEntry flushes calendar account tag', function () {
+    $user = User::factory()->create();
+    $account = Account::factory()->withGoogleCalendar()->for($user)->create();
+    $headers = ['Authorization' => 'Bearer '.$user->createToken('test')->plainTextToken];
+
+    TaggedCache::for(
+        tags: ['calendar', "calendar:{$account->id}"],
+        context: ['type' => 'entries'],
+    )->put(['items' => []], now()->addMinutes(5));
+
+    expect(
+        TaggedCache::for(tags: ['calendar', "calendar:{$account->id}"], context: ['type' => 'entries'])->get()
+    )->not->toBeNull();
+
+    $created = [
+        'id' => 'evt-new',
+        'title' => 'Test',
+        'start' => '2026-10-10T09:00:00+00:00',
+        'end' => '2026-10-10T10:00:00+00:00',
+        'location' => null,
+        'description' => null,
+        'attendees' => [],
+        'html_link' => 'https://calendar.google.com/event?eid=test',
+    ];
+
+    $this->mock(CalendarService::class, function ($mock) use ($created) {
+        $mock->shouldReceive('createEntry')->once()->andReturn($created);
+    });
+
+    $this->postJson("/api/{$account->id}/calendar", [
+        'summary' => 'Test',
+        'start' => ['dateTime' => '2026-10-10T09:00:00+00:00', 'timeZone' => 'UTC'],
+        'end' => ['dateTime' => '2026-10-10T10:00:00+00:00', 'timeZone' => 'UTC'],
+    ], $headers)->assertCreated();
+
+    expect(
+        TaggedCache::for(tags: ['calendar', "calendar:{$account->id}"], context: ['type' => 'entries'])->get()
     )->toBeNull();
 });

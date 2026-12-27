@@ -75,7 +75,7 @@ test('the account list shows the linear column', function () {
 });
 
 test('changing the linear token or enabled flag flushes the cached linear data', function (array $updates) {
-    Http::fake(['https://api.linear.app/*' => Http::response(['data' => ['viewer' => ['id' => 'u1', 'teams' => ['nodes' => []]]]], 200)]);
+    fakeLinear(Http::response(['data' => ['viewer' => ['id' => 'u1', 'teams' => ['nodes' => []]]]], 200));
     $user = User::factory()->create();
     $account = Account::factory()->withLinear()->for($user)->create();
     $headers = ['Authorization' => 'Bearer '.$user->createToken('test')->plainTextToken];
@@ -96,7 +96,7 @@ test('changing the linear token or enabled flag flushes the cached linear data',
 ]);
 
 test('saving unrelated account fields does not flush the cached linear data', function () {
-    Http::fake(['https://api.linear.app/*' => Http::response(['data' => ['viewer' => ['id' => 'u1', 'teams' => ['nodes' => []]]]], 200)]);
+    fakeLinear(Http::response(['data' => ['viewer' => ['id' => 'u1', 'teams' => ['nodes' => []]]]], 200));
     $user = User::factory()->create();
     $account = Account::factory()->withLinear()->for($user)->create();
     $headers = ['Authorization' => 'Bearer '.$user->createToken('test')->plainTextToken];

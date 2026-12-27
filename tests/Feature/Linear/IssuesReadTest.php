@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Http;
 uses(RefreshDatabase::class);
 
 test('my issues defaults to open work and returns paging meta', function () {
-    Http::fake(['https://api.linear.app/*' => Http::response(['data' => ['viewer' => ['assignedIssues' => linearConnection([linearIssueNode()], true)]]], 200)]);
+    fakeLinear(Http::response(['data' => ['viewer' => ['assignedIssues' => linearConnection([linearIssueNode()], true)]]], 200));
     [$account, $headers] = linearIssuesSetup();
 
     $this->getJson("/api/{$account->id}/linear/issues", $headers)
@@ -22,7 +22,7 @@ test('my issues defaults to open work and returns paging meta', function () {
 });
 
 test('my issues applies state type, team and priority filters and a capped page size', function () {
-    Http::fake(['https://api.linear.app/*' => Http::response(['data' => ['viewer' => ['assignedIssues' => linearConnection([])]]], 200)]);
+    fakeLinear(Http::response(['data' => ['viewer' => ['assignedIssues' => linearConnection([])]]], 200));
     [$account, $headers] = linearIssuesSetup();
 
     $this->getJson("/api/{$account->id}/linear/issues?state_types[]=completed&state_types[]=started&team=eng&priority=1&first=999&after=abc", $headers)->assertOk();
@@ -45,7 +45,7 @@ test('my issues validates filters', function () {
 });
 
 test('my issues is cached per filter and cursor', function () {
-    Http::fake(['https://api.linear.app/*' => Http::response(['data' => ['viewer' => ['assignedIssues' => linearConnection([linearIssueNode()])]]], 200)]);
+    fakeLinear(Http::response(['data' => ['viewer' => ['assignedIssues' => linearConnection([linearIssueNode()])]]], 200));
     [$account, $headers] = linearIssuesSetup();
 
     $this->getJson("/api/{$account->id}/linear/issues?priority=1", $headers)->assertOk();
@@ -58,7 +58,7 @@ test('my issues is cached per filter and cursor', function () {
 });
 
 test('search uses full text search with filters', function () {
-    Http::fake(['https://api.linear.app/*' => Http::response(['data' => ['searchIssues' => linearConnection([linearIssueNode()])]], 200)]);
+    fakeLinear(Http::response(['data' => ['searchIssues' => linearConnection([linearIssueNode()])]], 200));
     [$account, $headers] = linearIssuesSetup();
 
     $this->getJson("/api/{$account->id}/linear/issues/search?q=login&state=Todo&label=bug&assignee=u-1&priority=2&cycle=c-1&project=p-1&team=ENG", $headers)
@@ -81,7 +81,7 @@ test('search uses full text search with filters', function () {
 });
 
 test('search without text lists issues by filter and is cached', function () {
-    Http::fake(['https://api.linear.app/*' => Http::response(['data' => ['issues' => linearConnection([linearIssueNode()])]], 200)]);
+    fakeLinear(Http::response(['data' => ['issues' => linearConnection([linearIssueNode()])]], 200));
     [$account, $headers] = linearIssuesSetup();
 
     $this->getJson("/api/{$account->id}/linear/issues/search?assignee=u-1", $headers)->assertOk()->assertJsonCount(1, 'data');
@@ -100,10 +100,10 @@ test('search validates input', function () {
 });
 
 test('get issue by identifier resolves then reads and is cached', function () {
-    Http::fake(['https://api.linear.app/*' => Http::sequence()
+    fakeLinear(Http::sequence()
         ->push(['data' => ['issue' => ['id' => LINEAR_ISSUE_UUID]]], 200)
         ->push(['data' => ['issue' => linearIssueNode()]], 200),
-    ]);
+    );
     [$account, $headers] = linearIssuesSetup();
 
     $this->getJson("/api/{$account->id}/linear/issues/ENG-1", $headers)
@@ -115,7 +115,7 @@ test('get issue by identifier resolves then reads and is cached', function () {
 });
 
 test('get issue by uuid skips identifier resolution', function () {
-    Http::fake(['https://api.linear.app/*' => Http::response(['data' => ['issue' => linearIssueNode()]], 200)]);
+    fakeLinear(Http::response(['data' => ['issue' => linearIssueNode()]], 200));
     [$account, $headers] = linearIssuesSetup();
 
     $this->getJson("/api/{$account->id}/linear/issues/".LINEAR_ISSUE_UUID, $headers)->assertOk();
@@ -124,12 +124,12 @@ test('get issue by uuid skips identifier resolution', function () {
 });
 
 test('get issue honours the include parameter', function () {
-    Http::fake(['https://api.linear.app/*' => Http::response(['data' => ['issue' => linearIssueNode([
+    fakeLinear(Http::response(['data' => ['issue' => linearIssueNode([
         'description' => 'Details',
         'labels' => ['nodes' => [['id' => 'l-1', 'name' => 'bug', 'color' => '#f00']]],
         'assignee' => ['id' => 'u-1', 'name' => 'Ada', 'displayName' => 'ada', 'email' => 'secret'],
         'parent' => null,
-    ])]], 200)]);
+    ])]], 200));
     [$account, $headers] = linearIssuesSetup();
 
     $this->getJson("/api/{$account->id}/linear/issues/".LINEAR_ISSUE_UUID.'?include=description,labels,assignee,parent', $headers)
@@ -143,9 +143,31 @@ test('get issue honours the include parameter', function () {
 });
 
 test('get issue rejects an unknown include and 404s for a missing issue', function () {
-    Http::fake(['https://api.linear.app/*' => Http::response(['data' => ['issue' => null]], 200)]);
+    fakeLinear(Http::response(['data' => ['issue' => null]], 200));
     [$account, $headers] = linearIssuesSetup();
 
     $this->getJson("/api/{$account->id}/linear/issues/ENG-1?include=bogus", $headers)->assertUnprocessable();
     $this->getJson("/api/{$account->id}/linear/issues/ENG-404", $headers)->assertNotFound();
+});
+
+test('linear pagination defaults to 50 and caps at 100 with a next cursor', function () {
+    [$account, $headers] = linearIssuesSetup();
+    fakeLinear(Http::response(['data' => ['viewer' => ['assignedIssues' => [
+        'nodes' => [],
+        'pageInfo' => ['hasNextPage' => true, 'endCursor' => 'cursor-1'],
+    ]]]], 200));
+
+    $this->getJson("/api/{$account->id}/linear/issues", $headers)
+        ->assertOk()
+        ->assertJsonPath('meta.next_cursor', 'cursor-1')
+        ->assertJsonPath('meta.has_next_page', true);
+    $this->getJson("/api/{$account->id}/linear/issues?first=500", $headers)->assertOk();
+
+    $firsts = [];
+    Http::assertSent(function ($request) use (&$firsts) {
+        $firsts[] = $request->data()['variables']->first ?? null;
+
+        return true;
+    });
+    expect($firsts)->toContain(50)->toContain(100);
 });

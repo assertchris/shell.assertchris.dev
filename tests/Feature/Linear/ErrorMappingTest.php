@@ -12,7 +12,7 @@ uses(RefreshDatabase::class);
 
 function linearViewerRequest(mixed $fakeResponse): TestResponse
 {
-    Http::fake(['https://api.linear.app/*' => $fakeResponse]);
+    fakeLinear($fakeResponse);
 
     $user = User::factory()->create();
     $account = Account::factory()->withLinear()->for($user)->create();
@@ -94,9 +94,9 @@ test('an entity not found error maps to 404', function () {
     $account = Account::factory()->withLinear()->for($user)->create();
     $headers = ['Authorization' => 'Bearer '.$user->createToken('test')->plainTextToken];
 
-    Http::fake(['https://api.linear.app/*' => Http::response([
+    fakeLinear(Http::response([
         'errors' => [['message' => 'Entity not found: Issue - Could not find referenced Issue.', 'extensions' => ['type' => 'invalid input']]],
-    ], 200)]);
+    ], 200));
 
     $this->getJson("/api/{$account->id}/linear/issues/ENG-404", $headers)->assertNotFound();
 });

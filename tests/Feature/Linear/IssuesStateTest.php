@@ -7,14 +7,14 @@ use Illuminate\Support\Facades\Http;
 uses(RefreshDatabase::class);
 
 test('move issue matches a state name case insensitively within the issue team', function () {
-    Http::fake(['https://api.linear.app/*' => Http::sequence()
+    fakeLinear(Http::sequence()
         ->push(['data' => ['issue' => linearIssueNode()]], 200)
         ->push(['data' => ['team' => ['states' => ['nodes' => [
             ['id' => 's-1', 'name' => 'Todo', 'type' => 'unstarted'],
             ['id' => 's-2', 'name' => 'In Progress', 'type' => 'started'],
         ]]]]], 200)
         ->push(['data' => ['issueUpdate' => ['success' => true, 'issue' => linearIssueNode(['state' => ['id' => 's-2', 'name' => 'In Progress', 'type' => 'started']])]]], 200),
-    ]);
+    );
     [$account, $headers] = linearIssuesSetup();
 
     $this->postJson("/api/{$account->id}/linear/issues/".LINEAR_ISSUE_UUID.'/move', ['state' => 'in progress'], $headers)
@@ -25,7 +25,7 @@ test('move issue matches a state name case insensitively within the issue team',
 });
 
 test('move issue accepts a state id directly', function () {
-    Http::fake(['https://api.linear.app/*' => Http::response(['data' => ['issueUpdate' => ['success' => true, 'issue' => linearIssueNode()]]], 200)]);
+    fakeLinear(Http::response(['data' => ['issueUpdate' => ['success' => true, 'issue' => linearIssueNode()]]], 200));
     [$account, $headers] = linearIssuesSetup();
 
     $this->postJson("/api/{$account->id}/linear/issues/".LINEAR_ISSUE_UUID.'/move', ['state_id' => 's-5'], $headers)->assertOk();
@@ -34,10 +34,10 @@ test('move issue accepts a state id directly', function () {
 });
 
 test('move issue fails validation for an unknown state name or missing input', function () {
-    Http::fake(['https://api.linear.app/*' => Http::sequence()
+    fakeLinear(Http::sequence()
         ->push(['data' => ['issue' => linearIssueNode()]], 200)
         ->push(['data' => ['team' => ['states' => ['nodes' => [['id' => 's-1', 'name' => 'Todo', 'type' => 'unstarted']]]]]], 200),
-    ]);
+    );
     [$account, $headers] = linearIssuesSetup();
     $url = "/api/{$account->id}/linear/issues/".LINEAR_ISSUE_UUID.'/move';
 
@@ -46,10 +46,10 @@ test('move issue fails validation for an unknown state name or missing input', f
 });
 
 test('assign, unassign and assign to me send the right assignee', function () {
-    Http::fake(['https://api.linear.app/*' => Http::response(['data' => [
+    fakeLinear(Http::response(['data' => [
         'issueUpdate' => ['success' => true, 'issue' => linearIssueNode()],
         'viewer' => ['id' => 'me-1', 'teams' => ['nodes' => []]],
-    ]], 200)]);
+    ]], 200));
     [$account, $headers] = linearIssuesSetup();
     $base = "/api/{$account->id}/linear/issues/".LINEAR_ISSUE_UUID;
 
@@ -72,12 +72,12 @@ test('assign requires an assignee id', function () {
 });
 
 test('archive and unarchive call the matching mutations and bust the cache', function () {
-    Http::fake(['https://api.linear.app/*' => Http::sequence()
+    fakeLinear(Http::sequence()
         ->push(['data' => ['issue' => linearIssueNode()]], 200)
         ->push(['data' => ['issueArchive' => ['success' => true, 'entity' => linearIssueNode(['archivedAt' => '2026-02-01T00:00:00Z'])]]], 200)
         ->push(['data' => ['issue' => linearIssueNode(['archivedAt' => '2026-02-01T00:00:00Z'])]], 200)
         ->push(['data' => ['issueUnarchive' => ['success' => true, 'entity' => linearIssueNode()]]], 200),
-    ]);
+    );
     [$account, $headers] = linearIssuesSetup();
     $base = "/api/{$account->id}/linear/issues/".LINEAR_ISSUE_UUID;
 
@@ -92,7 +92,7 @@ test('archive and unarchive call the matching mutations and bust the cache', fun
 
 test('move, assign, unassign and assign to me bust the issue cache', function (string $action, array $body) {
     $update = ['data' => ['issueUpdate' => ['success' => true, 'issue' => linearIssueNode()]]];
-    Http::fake(['https://api.linear.app/*' => function (Request $request) use ($update) {
+    fakeLinear(function (Request $request) use ($update) {
         $query = $request['query'] ?? '';
 
         if (str_contains($query, 'issueUpdate')) {
@@ -104,7 +104,7 @@ test('move, assign, unassign and assign to me bust the issue cache', function (s
         }
 
         return Http::response(['data' => ['issue' => linearIssueNode()]], 200);
-    }]);
+    });
     [$account, $headers] = linearIssuesSetup();
     $url = "/api/{$account->id}/linear/issues/".LINEAR_ISSUE_UUID;
     $isIssueRead = fn (Request $request) => str_contains($request['query'] ?? '', 'issue(id') && ! str_contains($request['query'] ?? '', 'issueUpdate');

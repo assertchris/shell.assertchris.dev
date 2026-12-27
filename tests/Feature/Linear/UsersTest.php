@@ -31,30 +31,23 @@ function linearUsersFake(bool $hasNext = false): array
     ]]];
 }
 
-test('list users returns trimmed users with paging meta', function () {
-    Http::fake(['https://api.linear.app/*' => Http::response(linearUsersFake(true), 200)]);
+test('list users returns trimmed users with paging meta', function (bool $hasNext, ?string $nextCursor) {
+    fakeLinear(Http::response(linearUsersFake($hasNext), 200));
     [$account, $headers] = linearUsersSetup();
 
     $this->getJson("/api/{$account->id}/linear/users", $headers)
         ->assertOk()
         ->assertExactJson([
             'data' => [['id' => 'u-1', 'name' => 'Ada Lovelace', 'display_name' => 'ada', 'email' => 'ada@example.com', 'active' => true]],
-            'meta' => ['next_cursor' => 'cursor-1', 'has_next_page' => true],
+            'meta' => ['next_cursor' => $nextCursor, 'has_next_page' => $hasNext],
         ]);
-});
-
-test('list users has a null next cursor on the last page', function () {
-    Http::fake(['https://api.linear.app/*' => Http::response(linearUsersFake(false), 200)]);
-    [$account, $headers] = linearUsersSetup();
-
-    $this->getJson("/api/{$account->id}/linear/users", $headers)
-        ->assertOk()
-        ->assertJsonPath('meta.next_cursor', null)
-        ->assertJsonPath('meta.has_next_page', false);
-});
+})->with([
+    'more pages' => [true, 'cursor-1'],
+    'last page' => [false, null],
+]);
 
 test('list users defaults to 50 and caps at 100', function () {
-    Http::fake(['https://api.linear.app/*' => Http::response(linearUsersFake(), 200)]);
+    fakeLinear(Http::response(linearUsersFake(), 200));
     [$account, $headers] = linearUsersSetup();
 
     $this->getJson("/api/{$account->id}/linear/users", $headers)->assertOk();
@@ -65,7 +58,7 @@ test('list users defaults to 50 and caps at 100', function () {
 });
 
 test('list users builds a search filter', function () {
-    Http::fake(['https://api.linear.app/*' => Http::response(linearUsersFake(), 200)]);
+    fakeLinear(Http::response(linearUsersFake(), 200));
     [$account, $headers] = linearUsersSetup();
 
     $this->getJson("/api/{$account->id}/linear/users?q=ada", $headers)->assertOk();
@@ -74,7 +67,7 @@ test('list users builds a search filter', function () {
 });
 
 test('list users is cached per filter and cursor', function () {
-    Http::fake(['https://api.linear.app/*' => Http::response(linearUsersFake(), 200)]);
+    fakeLinear(Http::response(linearUsersFake(), 200));
     [$account, $headers] = linearUsersSetup();
 
     $this->getJson("/api/{$account->id}/linear/users?q=ada", $headers)->assertOk();

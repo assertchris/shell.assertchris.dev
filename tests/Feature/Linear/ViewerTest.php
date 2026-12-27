@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Http;
 uses(RefreshDatabase::class);
 
 test('get viewer returns profile and member teams', function () {
-    Http::fake(['https://api.linear.app/*' => Http::response([
+    fakeLinear(Http::response([
         'data' => ['viewer' => [
             'id' => 'user-1',
             'name' => 'Ada Lovelace',
@@ -20,7 +20,7 @@ test('get viewer returns profile and member teams', function () {
                 ['id' => 'team-1', 'key' => 'ENG', 'name' => 'Engineering', 'private' => false],
             ]],
         ]],
-    ], 200)]);
+    ], 200));
 
     $user = User::factory()->create();
     $account = Account::factory()->withLinear()->for($user)->create();
@@ -40,9 +40,9 @@ test('get viewer returns profile and member teams', function () {
 });
 
 test('get viewer sends the raw token without a bearer prefix', function () {
-    Http::fake(['https://api.linear.app/*' => Http::response([
+    fakeLinear(Http::response([
         'data' => ['viewer' => ['id' => 'user-1', 'teams' => ['nodes' => []]]],
-    ], 200)]);
+    ], 200));
 
     $user = User::factory()->create();
     $account = Account::factory()->withLinear()->for($user)->create();
@@ -58,9 +58,9 @@ test('get viewer sends the raw token without a bearer prefix', function () {
 });
 
 test('get viewer is cached', function () {
-    Http::fake(['https://api.linear.app/*' => Http::response([
+    fakeLinear(Http::response([
         'data' => ['viewer' => ['id' => 'user-1', 'teams' => ['nodes' => []]]],
-    ], 200)]);
+    ], 200));
 
     $user = User::factory()->create();
     $account = Account::factory()->withLinear()->for($user)->create();

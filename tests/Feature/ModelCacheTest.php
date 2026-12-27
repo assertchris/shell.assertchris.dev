@@ -193,3 +193,30 @@ test('token deleted hook clears cache entry', function () {
 
     expect(TaggedCache::for(tags: ['tokens'], context: ['hash' => $hash])->get())->toBeNull();
 });
+
+test('listAccounts caches with account:user tag so AccountObserver flush covers it', function () {
+    $user = User::factory()->create();
+    Account::factory()->withGitHub()->for($user)->create();
+    $headers = ['Authorization' => 'Bearer '.$user->createToken('test')->plainTextToken];
+
+    $this->getJson('/api/accounts', $headers)
+        ->assertSuccessful();
+
+    $userId = $user->id;
+
+    $cached = TaggedCache::for(
+        tags: ['accounts', "account:user:{$userId}"],
+        context: ['userId' => $userId],
+    )->get();
+
+    expect($cached)->not->toBeNull();
+
+    TaggedCache::for(tags: ["account:user:{$userId}"])->flush();
+
+    $cleared = TaggedCache::for(
+        tags: ['accounts', "account:user:{$userId}"],
+        context: ['userId' => $userId],
+    )->get();
+
+    expect($cleared)->toBeNull();
+});
