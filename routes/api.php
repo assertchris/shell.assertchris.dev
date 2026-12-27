@@ -20,7 +20,6 @@ use App\Http\Responders\Api\GitHub\ListReposResponder;
 use App\Http\Responders\Api\GitHub\ListUserIssuesResponder;
 use App\Http\Responders\Api\GitHub\SearchIssuesResponder;
 use App\Http\Responders\Api\GitHub\SearchPullsResponder;
-// Laravel Cloud
 use App\Http\Responders\Api\LaravelCloud\GetApplicationResponder;
 use App\Http\Responders\Api\LaravelCloud\GetCacheMetricsResponder;
 use App\Http\Responders\Api\LaravelCloud\GetCacheResponder;
@@ -52,9 +51,7 @@ use App\Http\Responders\Api\LaravelCloud\RetryFailedJobResponder;
 use App\Http\Responders\Api\LaravelCloud\RunCommandResponder;
 use App\Http\Responders\Api\LaravelCloud\StartEnvironmentResponder;
 use App\Http\Responders\Api\LaravelCloud\StopEnvironmentResponder;
-// Linear
 use App\Http\Responders\Api\Linear\AddIssueLabelResponder as LinearAddIssueLabelResponder;
-// Linear: batch A imports (lookups and issues core)
 use App\Http\Responders\Api\Linear\ArchiveIssueResponder as LinearArchiveIssueResponder;
 use App\Http\Responders\Api\Linear\AssignIssueResponder as LinearAssignIssueResponder;
 use App\Http\Responders\Api\Linear\AssignIssueToMeResponder as LinearAssignIssueToMeResponder;
@@ -69,7 +66,6 @@ use App\Http\Responders\Api\Linear\GetIssueResponder as LinearGetIssueResponder;
 use App\Http\Responders\Api\Linear\GetViewerResponder as LinearGetViewerResponder;
 use App\Http\Responders\Api\Linear\ListAttachmentsResponder as LinearListAttachmentsResponder;
 use App\Http\Responders\Api\Linear\ListChildrenResponder as LinearListChildrenResponder;
-// Linear: batch B imports (issue relations)
 use App\Http\Responders\Api\Linear\ListCommentsResponder as LinearListCommentsResponder;
 use App\Http\Responders\Api\Linear\ListIssueHistoryResponder as LinearListIssueHistoryResponder;
 use App\Http\Responders\Api\Linear\ListLabelsResponder as LinearListLabelsResponder;
@@ -143,12 +139,10 @@ Route::middleware(['auth:sanctum', 'account.owner'])->group(function () {
     });
 
     Route::prefix('{account}/laravel-cloud')->middleware('service.connected:laravel-cloud')->group(function () {
-        // Applications
         Route::get('/applications', ListApplicationsResponder::class);
         Route::get('/applications/{application}', GetApplicationResponder::class);
         Route::get('/applications/{application}/environments', ListEnvironmentsResponder::class);
 
-        // Environments
         Route::get('/environments/{environment}', GetEnvironmentResponder::class);
         Route::get('/environments/{environment}/logs', ListEnvironmentLogsResponder::class);
         Route::get('/environments/{environment}/metrics', GetEnvironmentMetricsResponder::class);
@@ -160,11 +154,9 @@ Route::middleware(['auth:sanctum', 'account.owner'])->group(function () {
         Route::post('/environments/{environment}/start', StartEnvironmentResponder::class);
         Route::post('/environments/{environment}/stop', StopEnvironmentResponder::class);
 
-        // Deployments
         Route::get('/deployments/{deployment}', GetDeploymentResponder::class);
         Route::get('/deployments/{deployment}/logs', GetDeploymentLogsResponder::class);
 
-        // Instances
         Route::get('/instances/{instance}', GetInstanceResponder::class);
         Route::get('/instances/{instance}/failed-jobs', ListFailedJobsResponder::class);
         Route::get('/instances/{instance}/commands', ListCommandsResponder::class);
@@ -173,20 +165,16 @@ Route::middleware(['auth:sanctum', 'account.owner'])->group(function () {
         Route::post('/instances/{instance}/resume', ResumeQueueResponder::class);
         Route::post('/instances/{instance}/purge', PurgeQueueResponder::class);
 
-        // Commands
         Route::get('/commands/{command}', GetCommandResponder::class);
 
-        // Databases
         Route::get('/databases', ListDatabasesResponder::class);
         Route::get('/databases/{database}', GetDatabaseResponder::class);
         Route::get('/databases/{database}/metrics', GetDatabaseMetricsResponder::class);
 
-        // Caches
         Route::get('/caches', ListCachesResponder::class);
         Route::get('/caches/{cache}', GetCacheResponder::class);
         Route::get('/caches/{cache}/metrics', GetCacheMetricsResponder::class);
 
-        // Meta
         Route::get('/organization', GetOrganizationResponder::class);
         Route::get('/regions', ListRegionsResponder::class);
         Route::get('/usage', GetUsageResponder::class);
@@ -195,7 +183,6 @@ Route::middleware(['auth:sanctum', 'account.owner'])->group(function () {
     Route::prefix('{account}/linear')->middleware('service.connected:linear')->group(function () {
         Route::get('/viewer', LinearGetViewerResponder::class);
 
-        // Linear batch A: lookups and issues core (fixed paths such as /issues/search before /issues/{identifier})
         Route::get('/teams', LinearListTeamsResponder::class);
         Route::get('/teams/{team}/states', LinearListTeamStatesResponder::class);
         Route::get('/users', LinearListUsersResponder::class);
@@ -210,9 +197,7 @@ Route::middleware(['auth:sanctum', 'account.owner'])->group(function () {
         Route::post('/issues/{identifier}/assign-to-me', LinearAssignIssueToMeResponder::class);
         Route::post('/issues/{identifier}/archive', LinearArchiveIssueResponder::class);
         Route::post('/issues/{identifier}/unarchive', LinearUnarchiveIssueResponder::class);
-        // End Linear batch A
 
-        // Linear batch B: issue relations
         Route::get('/issues/{identifier}/comments', LinearListCommentsResponder::class);
         Route::post('/issues/{identifier}/comments', LinearCreateCommentResponder::class);
         Route::patch('/comments/{comment}', LinearUpdateCommentResponder::class);
@@ -228,7 +213,6 @@ Route::middleware(['auth:sanctum', 'account.owner'])->group(function () {
         Route::get('/issues/{identifier}/attachments', LinearListAttachmentsResponder::class);
         Route::post('/issues/{identifier}/attachments', LinearCreateAttachmentResponder::class);
         Route::get('/issues/{identifier}/history', LinearListIssueHistoryResponder::class);
-        // End Linear batch B
     });
 
     Route::middleware('service.connected:slack')->group(function () {

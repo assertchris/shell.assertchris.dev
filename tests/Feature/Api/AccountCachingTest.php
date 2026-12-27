@@ -18,7 +18,6 @@ test('route model binding serves account from cache after first request', functi
     $account = Account::factory()->for($user)->withSlack()->create();
     $token = $user->createToken('test');
 
-    // First request warms cache
     $this->getJson("/api/slack/{$account->id}/channels", [
         'Authorization' => 'Bearer '.$token->plainTextToken,
     ]);
@@ -29,7 +28,6 @@ test('route model binding serves account from cache after first request', functi
 
     DB::enableQueryLog();
 
-    // Second request uses cache for account binding
     $this->getJson("/api/slack/{$account->id}/channels", [
         'Authorization' => 'Bearer '.$token->plainTextToken,
     ]);
@@ -50,7 +48,6 @@ test('AccountObserver invalidates list accounts cache when account is saved', fu
     $token = $user->createToken('test');
     $headers = ['Authorization' => 'Bearer '.$token->plainTextToken];
 
-    // Warm the cache via HTTP GET
     $this->getJson('/api/accounts', $headers)->assertSuccessful();
 
     expect(
@@ -60,12 +57,10 @@ test('AccountObserver invalidates list accounts cache when account is saved', fu
     // Update the account (triggers AccountObserver::saved() which flushes tags)
     $account->update(['name' => 'Updated Name']);
 
-    // Cache should now be invalidated
     expect(
         TaggedCache::for(tags: ['accounts', "account:user:{$user->id}"], context: ['userId' => $user->id])->get()
     )->toBeNull();
 
-    // Second HTTP GET should return updated data (cache miss, re-queries DB)
     $this->getJson('/api/accounts', $headers)
         ->assertSuccessful()
         ->assertJsonFragment(['name' => 'Updated Name']);
@@ -76,7 +71,6 @@ test('list accounts uses cache on second call', function () {
     Account::factory()->for($user)->create(['name' => 'Active Account']);
     $token = $user->createToken('test');
 
-    // First request warms cache
     $this->getJson('/api/accounts', [
         'Authorization' => 'Bearer '.$token->plainTextToken,
     ])->assertSuccessful();
@@ -87,7 +81,6 @@ test('list accounts uses cache on second call', function () {
 
     DB::enableQueryLog();
 
-    // Second request uses cache
     $this->getJson('/api/accounts', [
         'Authorization' => 'Bearer '.$token->plainTextToken,
     ])->assertSuccessful();

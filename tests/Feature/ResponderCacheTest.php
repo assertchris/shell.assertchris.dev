@@ -35,8 +35,6 @@ function responderHeaders(string $token): array
     return ['Authorization' => 'Bearer '.$token];
 }
 
-// ListAccountsResponder
-
 test('listAccounts caches with account:user tag so AccountObserver flush covers it', function () {
     [$user, , $token] = responderAuth();
 
@@ -61,8 +59,6 @@ test('listAccounts caches with account:user tag so AccountObserver flush covers 
 
     expect($cleared)->toBeNull();
 });
-
-// CreateCalendarEntryResponder
 
 test('createCalendarEntry flushes calendar account tag', function () {
     [, $account, $token] = responderAuth('calendar');
@@ -102,8 +98,6 @@ test('createCalendarEntry flushes calendar account tag', function () {
     )->toBeNull();
 });
 
-// SendSlackMessageResponder
-
 test('sendSlackMessage flushes channel-scoped slack tag', function () {
     [, $account, $token] = responderAuth('slack');
 
@@ -127,8 +121,6 @@ test('sendSlackMessage flushes channel-scoped slack tag', function () {
         TaggedCache::for(tags: ['slack', "slack:{$account->id}", "slack:{$account->id}:channel:C001"], context: ['type' => 'messages', 'channelId' => 'C001'])->get()
     )->toBeNull();
 });
-
-// GitHub ListPullsResponder
 
 test('listPulls serves open PRs from cache on second call (60s TTL)', function () {
     [, $account, $token] = responderAuth('github');
@@ -223,8 +215,6 @@ test('listPulls serves closed PRs from cache on second call (5min TTL)', functio
         )->get()
     )->not->toBeNull();
 });
-
-// Linear
 
 function linearIssuePayload(string $id = '3f1c2a9e-1b7d-4c55-9a0e-6d2f8b7c1a10'): array
 {
