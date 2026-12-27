@@ -209,7 +209,7 @@ test('getEntry maps a single event to the expected shape', function () {
             [
                 'email' => 'alice@example.com',
                 'name' => 'Alice',
-                'responseStatus' => 'accepted',
+                'response_status' => 'accepted',
             ],
         ],
         'html_link' => 'https://calendar.google.com/event?eid=event-3',

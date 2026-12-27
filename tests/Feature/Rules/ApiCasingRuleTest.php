@@ -114,11 +114,11 @@ it('covers every Linear resource with a fixture', function () {
     expect($covered)->toBe($files);
 });
 
-it('uses snake_case rule keys in every Linear Form Request', function () {
+it('uses snake_case rule keys in every Form Request', function () {
     $offenders = [];
 
-    foreach (Finder::create()->files()->name('*Request.php')->in(base_path('app/Http/Requests/Linear')) as $file) {
-        $class = 'App\\Http\\Requests\\Linear\\'.$file->getBasename('.php');
+    foreach (Finder::create()->files()->name('*Request.php')->in(base_path('app/Http/Requests')) as $file) {
+        $class = 'App\\Http\\Requests\\'.str_replace(['/', '.php'], ['\\', ''], $file->getRelativePathname());
         $reflection = new ReflectionClass($class);
 
         if ($reflection->isAbstract()) {
@@ -130,6 +130,22 @@ it('uses snake_case rule keys in every Linear Form Request', function () {
                 if ($segment !== '*' && preg_match(SNAKE_CASE, $segment) !== 1) {
                     $offenders[] = "{$class}: {$key}";
                 }
+            }
+        }
+    }
+
+    expect($offenders)->toBe([]);
+});
+
+it('documents only snake_case JSON keys', function () {
+    $offenders = [];
+
+    foreach (Finder::create()->files()->name('*.md')->in(base_path('resources/docs')) as $file) {
+        preg_match_all('/"([A-Za-z_][A-Za-z0-9_]*)"\s*:/', $file->getContents(), $matches);
+
+        foreach (array_unique($matches[1]) as $key) {
+            if (preg_match(SNAKE_CASE, $key) !== 1) {
+                $offenders[] = "{$file->getFilename()}: {$key}";
             }
         }
     }

@@ -130,8 +130,8 @@ test('createCalendarEntry flushes calendar account tag', function () {
 
     $this->postJson("/api/{$account->id}/calendar", [
         'summary' => 'Test',
-        'start' => ['dateTime' => '2026-10-10T09:00:00+00:00', 'timeZone' => 'UTC'],
-        'end' => ['dateTime' => '2026-10-10T10:00:00+00:00', 'timeZone' => 'UTC'],
+        'start' => ['date_time' => '2026-10-10T09:00:00+00:00', 'time_zone' => 'UTC'],
+        'end' => ['date_time' => '2026-10-10T10:00:00+00:00', 'time_zone' => 'UTC'],
     ], $headers)->assertCreated();
 
     expect(
