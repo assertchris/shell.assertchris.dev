@@ -3,8 +3,12 @@
 namespace App\Services;
 
 use AC\LaravelTaggedCache\TaggedCache;
+use App\Exceptions\Slack\SlackUnavailableException;
 use App\Models\Account;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 class SlackService
 {
@@ -32,12 +36,7 @@ class SlackService
                 $params['cursor'] = $cursor;
             }
 
-            $response = Http::withToken($account->slack_access_token)
-                ->get('https://slack.com/api/conversations.list', $params);
-
-            if (! $response->json('ok')) {
-                throw new \RuntimeException($response->json('error'));
-            }
+            $response = $this->call($account, 'get', 'conversations.list', $params);
 
             return array_map(
                 function (array $channel) {
@@ -75,12 +74,7 @@ class SlackService
                 $params['cursor'] = $cursor;
             }
 
-            $response = Http::withToken($account->slack_access_token)
-                ->get('https://slack.com/api/conversations.history', $params);
-
-            if (! $response->json('ok')) {
-                throw new \RuntimeException($response->json('error'));
-            }
+            $response = $this->call($account, 'get', 'conversations.history', $params);
 
             $messages = array_map(
                 fn (array $message) => [
@@ -113,12 +107,7 @@ class SlackService
                 $params['cursor'] = $cursor;
             }
 
-            $response = Http::withToken($account->slack_access_token)
-                ->get('https://slack.com/api/users.list', $params);
-
-            if (! $response->json('ok')) {
-                throw new \RuntimeException($response->json('error'));
-            }
+            $response = $this->call($account, 'get', 'users.list', $params);
 
             $members = array_filter(
                 $response->json('members') ?? [],
@@ -147,14 +136,9 @@ class SlackService
      */
     public function openConversation(Account $account, string $userId): array
     {
-        $response = Http::withToken($account->slack_access_token)
-            ->post('https://slack.com/api/conversations.open', [
-                'users' => $userId,
-            ]);
-
-        if (! $response->json('ok')) {
-            throw new \RuntimeException($response->json('error'));
-        }
+        $response = $this->call($account, 'post', 'conversations.open', [
+            'users' => $userId,
+        ]);
 
         return [
             'channel_id' => $response->json('channel.id'),
@@ -166,19 +150,41 @@ class SlackService
      */
     public function sendMessage(Account $account, string $channelId, string $text): array
     {
-        $response = Http::withToken($account->slack_access_token)
-            ->post('https://slack.com/api/chat.postMessage', [
-                'channel' => $channelId,
-                'text' => $text,
-            ]);
-
-        if (! $response->json('ok')) {
-            throw new \RuntimeException($response->json('error'));
-        }
+        $response = $this->call($account, 'post', 'chat.postMessage', [
+            'channel' => $channelId,
+            'text' => $text,
+        ]);
 
         return [
             'ok' => true,
             'ts' => $response->json('ts'),
         ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $params
+     *
+     * @throws SlackUnavailableException
+     */
+    private function call(Account $account, string $method, string $endpoint, array $params): Response
+    {
+        try {
+            $response = Http::withToken($account->slack_access_token)
+                ->{$method}("https://slack.com/api/{$endpoint}", $params);
+        } catch (ConnectionException $e) {
+            Log::warning('Slack request failed.', ['endpoint' => $endpoint, 'exception' => $e::class]);
+
+            throw new SlackUnavailableException('connection_failed', previous: $e);
+        }
+
+        if (! $response->json('ok')) {
+            $error = (string) $response->json('error');
+
+            Log::warning('Slack API returned an error.', ['endpoint' => $endpoint, 'error' => $error]);
+
+            throw new SlackUnavailableException($error);
+        }
+
+        return $response;
     }
 }

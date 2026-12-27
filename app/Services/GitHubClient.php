@@ -3,11 +3,11 @@
 namespace App\Services;
 
 use App\Exceptions\GitHub\GitHubAuthException;
+use App\Exceptions\GitHub\GitHubClientException;
 use App\Exceptions\GitHub\GitHubRateLimitException;
 use App\Exceptions\GitHub\GitHubScopeException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Facades\Http;
-use RuntimeException;
 
 class GitHubClient
 {
@@ -33,7 +33,7 @@ class GitHubClient
             401 => throw new GitHubAuthException,
             403 => throw new GitHubScopeException,
             429 => throw new GitHubRateLimitException((int) ($response->header('Retry-After') ?: 60)),
-            default => throw new RuntimeException("GitHub API error: {$response->status()}"),
+            default => throw new GitHubClientException("GitHub API error: {$response->status()}"),
         };
     }
 }

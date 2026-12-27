@@ -3,11 +3,14 @@
 namespace App\Services;
 
 use AC\LaravelTaggedCache\TaggedCache;
+use App\Exceptions\Calendar\CalendarUnavailableException;
 use App\Models\Account;
 use Google\Client;
 use Google\Service\Calendar;
 use Google\Service\Calendar\Event;
 use Google\Service\Calendar\EventDateTime;
+use Illuminate\Support\Facades\Log;
+use Throwable;
 
 class CalendarService
 {
@@ -21,6 +24,11 @@ class CalendarService
     }
 
     public function connect(Account $account): Calendar
+    {
+        return $this->guard(fn (): Calendar => $this->buildCalendar($account));
+    }
+
+    protected function buildCalendar(Account $account): Calendar
     {
         $client = $this->buildClient();
 
@@ -57,7 +65,7 @@ class CalendarService
         return TaggedCache::for(
             tags: ['calendar', "calendar:{$account->id}"],
             context: ['type' => 'entries', 'maxResults' => $maxResults, 'pageToken' => $pageToken],
-        )->remember(config('cache.ttl.calendar.events'), function () use ($account, $maxResults, $pageToken) {
+        )->remember(config('cache.ttl.calendar.events'), fn () => $this->guard(function () use ($account, $maxResults, $pageToken) {
             $calendar = $this->connect($account);
 
             $params = [
@@ -88,7 +96,7 @@ class CalendarService
                 'items' => $items,
                 'nextPageToken' => $events->getNextPageToken(),
             ];
-        });
+        }));
     }
 
     /**
@@ -96,6 +104,15 @@ class CalendarService
      * @return array{id: string, title: string, description: string|null, start: string|null, end: string|null, location: string|null, attendees: array<int, array{email: string, name: string|null, responseStatus: string|null}>, html_link: string|null}
      */
     public function createEntry(Account $account, array $data): array
+    {
+        return $this->guard(fn (): array => $this->insertEntry($account, $data));
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    protected function insertEntry(Account $account, array $data): array
     {
         $calendar = $this->connect($account);
 
@@ -151,7 +168,7 @@ class CalendarService
         return TaggedCache::for(
             tags: ['calendar', "calendar:{$account->id}"],
             context: ['type' => 'event', 'eventId' => $eventId],
-        )->remember(config('cache.ttl.calendar.event'), function () use ($account, $eventId) {
+        )->remember(config('cache.ttl.calendar.event'), fn () => $this->guard(function () use ($account, $eventId) {
             $calendar = $this->connect($account);
 
             $event = $calendar->events->get('primary', $eventId);
@@ -175,6 +192,27 @@ class CalendarService
                 'attendees' => $attendees,
                 'html_link' => $event->getHtmlLink(),
             ];
-        });
+        }));
+    }
+
+    /**
+     * @template T
+     *
+     * @param  callable(): T  $work
+     * @return T
+     *
+     * @throws CalendarUnavailableException
+     */
+    private function guard(callable $work): mixed
+    {
+        try {
+            return $work();
+        } catch (CalendarUnavailableException $e) {
+            throw $e;
+        } catch (Throwable $e) {
+            Log::warning('Calendar request failed.', ['exception' => $e::class]);
+
+            throw new CalendarUnavailableException('Calendar unavailable.', previous: $e);
+        }
     }
 }

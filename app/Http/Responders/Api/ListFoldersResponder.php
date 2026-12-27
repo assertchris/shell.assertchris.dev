@@ -14,13 +14,9 @@ class ListFoldersResponder
 
     public function __invoke(Request $request, Account $account): AnonymousResourceCollection
     {
-        try {
-            $imapMailbox = $this->mailboxService->connect($account);
-            $folders = $this->mailboxService->getFolders($imapMailbox);
+        $imapMailbox = $this->mailboxService->connect($account);
+        $folders = $this->mailboxService->getFolders($imapMailbox);
 
-            return FolderResource::collection($folders);
-        } catch (\Throwable) {
-            abort(503, 'Unable to connect to mailbox.');
-        }
+        return FolderResource::collection($folders);
     }
 }

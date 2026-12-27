@@ -1,5 +1,6 @@
 <?php
 
+use App\Exceptions\Slack\SlackUnavailableException;
 use App\Models\Account;
 use App\Models\User;
 use App\Services\SlackService;
@@ -50,7 +51,7 @@ test('list slack users returns 200 with user list', function () {
     $this->mock(SlackService::class, function ($mock) use ($account, $users) {
         $mock->shouldReceive('listUsers')
             ->once()
-            ->with(\Mockery::on(fn ($a) => $a->is($account)), null)
+            ->with(Mockery::on(fn ($a) => $a->is($account)), null)
             ->andReturn(['users' => $users, 'next_cursor' => null]);
     });
 
@@ -73,7 +74,7 @@ test('list slack users passes cursor query param to service', function () {
     $this->mock(SlackService::class, function ($mock) use ($account) {
         $mock->shouldReceive('listUsers')
             ->once()
-            ->with(\Mockery::on(fn ($a) => $a->is($account)), 'next-cursor')
+            ->with(Mockery::on(fn ($a) => $a->is($account)), 'next-cursor')
             ->andReturn(['users' => [], 'next_cursor' => null]);
     });
 
@@ -91,14 +92,14 @@ test('list slack users returns 503 on service error', function () {
     $this->mock(SlackService::class, function ($mock) {
         $mock->shouldReceive('listUsers')
             ->once()
-            ->andThrow(new \RuntimeException('invalid_auth'));
+            ->andThrow(new SlackUnavailableException('upstream_error'));
     });
 
     $this->getJson("/api/slack/{$account->id}/users", [
         'Authorization' => 'Bearer '.$token->plainTextToken,
     ])
         ->assertServiceUnavailable()
-        ->assertJsonPath('error', 'Slack API unavailable: invalid_auth');
+        ->assertJsonPath('error', 'Slack API unavailable.');
 });
 
 test('open slack conversation requires authentication', function () {
@@ -154,7 +155,7 @@ test('open slack conversation returns channel_id on success', function () {
     $this->mock(SlackService::class, function ($mock) use ($account) {
         $mock->shouldReceive('openConversation')
             ->once()
-            ->with(\Mockery::on(fn ($a) => $a->is($account)), 'U001')
+            ->with(Mockery::on(fn ($a) => $a->is($account)), 'U001')
             ->andReturn(['channel_id' => 'D001ABCDE']);
     });
 
@@ -173,12 +174,12 @@ test('open slack conversation returns 503 on service error', function () {
     $this->mock(SlackService::class, function ($mock) {
         $mock->shouldReceive('openConversation')
             ->once()
-            ->andThrow(new \RuntimeException('user_not_found'));
+            ->andThrow(new SlackUnavailableException('upstream_error'));
     });
 
     $this->postJson("/api/slack/{$account->id}/conversations/open", ['user_id' => 'U_BAD'], [
         'Authorization' => 'Bearer '.$token->plainTextToken,
     ])
         ->assertServiceUnavailable()
-        ->assertJsonPath('error', 'Slack API unavailable: user_not_found');
+        ->assertJsonPath('error', 'Slack API unavailable.');
 });

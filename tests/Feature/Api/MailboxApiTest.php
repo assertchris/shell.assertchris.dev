@@ -1,5 +1,6 @@
 <?php
 
+use App\Exceptions\Mailbox\MailboxUnavailableException;
 use App\Models\Account;
 use App\Models\User;
 use App\Services\MailboxService;
@@ -64,7 +65,7 @@ test('list folders returns 503 on connection failure', function () {
     $token = $user->createToken('test');
 
     $this->mock(MailboxService::class, function ($mock) {
-        $mock->shouldReceive('connect')->once()->andThrow(new \RuntimeException('Connection refused'));
+        $mock->shouldReceive('connect')->once()->andThrow(new MailboxUnavailableException('Mailbox unavailable.'));
     });
 
     $this->getJson("/api/{$account->id}/mailbox", [

@@ -13,12 +13,6 @@ class PurgeEdgeCacheResponder
     {
         $validated = $request->validated();
 
-        $provided = array_filter(array_intersect_key($validated, array_flip(['path', 'prefix', 'tag'])));
-
-        if (count($provided) !== 1) {
-            return response()->json(['error' => 'Exactly one of path, prefix, or tag must be provided.'], 422);
-        }
-
         $data = (new LaravelCloudService($account))->purgeEdgeCache($environment, $validated);
 
         return response()->json($data);
