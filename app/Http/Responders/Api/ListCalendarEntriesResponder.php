@@ -2,10 +2,10 @@
 
 namespace App\Http\Responders\Api;
 
+use App\Http\Requests\Calendar\ListEntriesRequest;
 use App\Http\Resources\CalendarEntrySummaryResource;
 use App\Models\Account;
 use App\Services\CalendarService;
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
@@ -13,10 +13,10 @@ class ListCalendarEntriesResponder
 {
     public function __construct(public CalendarService $calendarService) {}
 
-    public function __invoke(Request $request, Account $account): AnonymousResourceCollection
+    public function __invoke(ListEntriesRequest $request, Account $account): AnonymousResourceCollection
     {
-        $page = max(1, (int) $request->query('page', 1));
-        $perPage = min(50, max(1, (int) $request->query('per_page', 25)));
+        $page = (int) $request->validated('page', 1);
+        $perPage = min(50, (int) $request->validated('per_page', 25));
 
         try {
             $result = $this->calendarService->listEntries($account, $perPage);

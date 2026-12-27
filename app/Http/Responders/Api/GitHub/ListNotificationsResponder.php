@@ -3,21 +3,18 @@
 namespace App\Http\Responders\Api\GitHub;
 
 use App\Exceptions\GitHub\GitHubRateLimitException;
+use App\Http\Requests\GitHub\ListNotificationsRequest;
 use App\Http\Resources\GitHub\GitHubNotificationResource;
 use App\Models\Account;
 use App\Services\GitHubService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class ListNotificationsResponder
 {
-    public function __invoke(Request $request, Account $account): AnonymousResourceCollection|JsonResponse
+    public function __invoke(ListNotificationsRequest $request, Account $account): AnonymousResourceCollection|JsonResponse
     {
-        $validated = $request->validate([
-            'all' => ['boolean'],
-            'participating' => ['boolean'],
-        ]);
+        $validated = $request->validated();
 
         $validated['all'] ??= false;
         $validated['participating'] ??= false;

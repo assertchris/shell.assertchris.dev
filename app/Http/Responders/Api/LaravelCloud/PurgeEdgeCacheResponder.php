@@ -2,20 +2,16 @@
 
 namespace App\Http\Responders\Api\LaravelCloud;
 
+use App\Http\Requests\LaravelCloud\PurgeEdgeCacheRequest;
 use App\Models\Account;
 use App\Services\LaravelCloudService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 class PurgeEdgeCacheResponder
 {
-    public function __invoke(Request $request, Account $account, string $environment): JsonResponse
+    public function __invoke(PurgeEdgeCacheRequest $request, Account $account, string $environment): JsonResponse
     {
-        $validated = $request->validate([
-            'path' => ['sometimes', 'string'],
-            'prefix' => ['sometimes', 'string'],
-            'tag' => ['sometimes', 'string'],
-        ]);
+        $validated = $request->validated();
 
         $provided = array_filter(array_intersect_key($validated, array_flip(['path', 'prefix', 'tag'])));
 

@@ -3,22 +3,18 @@
 namespace App\Http\Responders\Api\GitHub;
 
 use App\Exceptions\GitHub\GitHubRateLimitException;
+use App\Http\Requests\GitHub\ListUserIssuesRequest;
 use App\Http\Resources\GitHub\GitHubIssueResource;
 use App\Models\Account;
 use App\Services\GitHubService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class ListUserIssuesResponder
 {
-    public function __invoke(Request $request, Account $account): AnonymousResourceCollection|JsonResponse
+    public function __invoke(ListUserIssuesRequest $request, Account $account): AnonymousResourceCollection|JsonResponse
     {
-        $validated = $request->validate([
-            'state' => ['string', 'in:open,closed,all'],
-            'page' => ['integer', 'min:1'],
-            'per_page' => ['integer', 'min:1', 'max:100'],
-        ]);
+        $validated = $request->validated();
 
         $validated['state'] ??= 'open';
         $validated['page'] ??= 1;

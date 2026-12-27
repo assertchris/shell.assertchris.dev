@@ -2,19 +2,19 @@
 
 namespace App\Http\Responders\Api;
 
+use App\Http\Requests\Slack\ListUsersRequest;
 use App\Models\Account;
 use App\Services\SlackService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 class ListSlackUsersResponder
 {
     public function __construct(public SlackService $slackService) {}
 
-    public function __invoke(Request $request, Account $account): JsonResponse
+    public function __invoke(ListUsersRequest $request, Account $account): JsonResponse
     {
-        $cursor = $request->query('cursor');
+        $cursor = $request->validated('cursor');
 
         try {
             $result = $this->slackService->listUsers($account, $cursor ?: null);

@@ -2,10 +2,10 @@
 
 namespace App\Http\Responders\Api;
 
+use App\Http\Requests\Mail\ListMessagesRequest;
 use App\Http\Resources\MessageSummaryResource;
 use App\Models\Account;
 use App\Services\MailboxService;
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
@@ -13,7 +13,7 @@ class ListMessagesResponder
 {
     public function __construct(public MailboxService $mailboxService) {}
 
-    public function __invoke(Request $request, Account $account, string $folder): AnonymousResourceCollection
+    public function __invoke(ListMessagesRequest $request, Account $account, string $folder): AnonymousResourceCollection
     {
         try {
             $imapMailbox = $this->mailboxService->connect($account);
@@ -21,8 +21,8 @@ class ListMessagesResponder
 
             abort_unless($imapFolder !== null, 404, 'Folder not found.');
 
-            $page = max(1, (int) $request->query('page', 1));
-            $perPage = min(50, max(1, (int) $request->query('per_page', 15)));
+            $page = (int) $request->validated('page', 1);
+            $perPage = min(50, (int) $request->validated('per_page', 15));
 
             $paginator = $this->mailboxService->getMessages($imapFolder, $page, $perPage);
 

@@ -20,4 +20,16 @@ class GetDeploymentLogsRequest extends FormRequest
             'cursor' => ['sometimes', 'string'],
         ];
     }
+
+    /** @return array<string, string> */
+    public function messages(): array
+    {
+        return [
+            'from.required' => 'The from field is required.',
+            'from.date' => 'The from must be a valid date.',
+            'to.required' => 'The to field is required.',
+            'to.date' => 'The to must be a valid date.',
+            'cursor.string' => 'The cursor must be a string.',
+        ];
+    }
 }
