@@ -12,7 +12,7 @@ class ListMyIssuesResponder
 {
     public function __invoke(ListMyIssuesRequest $request, Account $account): AnonymousResourceCollection
     {
-        $page = (new LinearService($account))->listMyIssues([...$request->validated(), 'include' => $request->includes()]);
+        $page = $account->linear()->listMyIssues([...$request->validated(), 'include' => $request->includes()]);
 
         return IssueResource::collection($page['nodes'])->additional(LinearService::pageMeta($page['pageInfo']));
     }

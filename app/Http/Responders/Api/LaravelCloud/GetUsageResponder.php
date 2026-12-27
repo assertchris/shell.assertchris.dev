@@ -4,7 +4,6 @@ namespace App\Http\Responders\Api\LaravelCloud;
 
 use App\Http\Resources\LaravelCloud\UsageResource;
 use App\Models\Account;
-use App\Services\LaravelCloudService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -14,7 +13,7 @@ class GetUsageResponder
     {
         $query = $request->only(['period', 'environment']);
 
-        $data = (new LaravelCloudService($account))->getUsage($query);
+        $data = $account->laravelCloud()->getUsage($query);
 
         if (empty($data)) {
             abort(404);

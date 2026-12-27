@@ -4,7 +4,6 @@ namespace App\Http\Responders\Api\GitHub;
 
 use App\Http\Resources\GitHub\GitHubPullResource;
 use App\Models\Account;
-use App\Services\GitHubService;
 use Illuminate\Http\Request;
 
 class GetPullResponder
@@ -13,7 +12,7 @@ class GetPullResponder
     {
         $pullNumber = (int) $number;
 
-        $data = (new GitHubService($account))->pull($owner, $repo, $pullNumber);
+        $data = $account->github()->pull($owner, $repo, $pullNumber);
 
         if (empty($data)) {
             abort(404);

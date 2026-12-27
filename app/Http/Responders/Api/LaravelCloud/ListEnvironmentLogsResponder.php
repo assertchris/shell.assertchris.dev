@@ -5,7 +5,6 @@ namespace App\Http\Responders\Api\LaravelCloud;
 use App\Http\Requests\LaravelCloud\ListEnvironmentLogsRequest;
 use App\Http\Resources\LaravelCloud\LogResource;
 use App\Models\Account;
-use App\Services\LaravelCloudService;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class ListEnvironmentLogsResponder
@@ -14,7 +13,7 @@ class ListEnvironmentLogsResponder
     {
         $query = $request->only(['from', 'to', 'type', 'query', 'cursor']);
 
-        $data = (new LaravelCloudService($account))->getEnvironmentLogs($environment, $query);
+        $data = $account->laravelCloud()->getEnvironmentLogs($environment, $query);
 
         return LogResource::collection($data['data'] ?? []);
     }

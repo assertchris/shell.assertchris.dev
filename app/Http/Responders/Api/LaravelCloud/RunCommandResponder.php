@@ -5,7 +5,6 @@ namespace App\Http\Responders\Api\LaravelCloud;
 use App\Http\Requests\LaravelCloud\RunCommandRequest;
 use App\Http\Resources\LaravelCloud\CommandResource;
 use App\Models\Account;
-use App\Services\LaravelCloudService;
 use Illuminate\Http\JsonResponse;
 
 class RunCommandResponder
@@ -14,7 +13,7 @@ class RunCommandResponder
     {
         $validated = $request->validated();
 
-        $data = (new LaravelCloudService($account))->runCommand($environment, $validated);
+        $data = $account->laravelCloud()->runCommand($environment, $validated);
 
         return new CommandResource($data);
     }

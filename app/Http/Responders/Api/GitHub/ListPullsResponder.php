@@ -5,7 +5,6 @@ namespace App\Http\Responders\Api\GitHub;
 use App\Http\Requests\GitHub\ListPullsRequest;
 use App\Http\Resources\GitHub\GitHubPullResource;
 use App\Models\Account;
-use App\Services\GitHubService;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class ListPullsResponder
@@ -20,7 +19,7 @@ class ListPullsResponder
 
         $params = ['state' => $state, 'page' => $page, 'per_page' => $perPage];
 
-        $data = (new GitHubService($account))->pulls($owner, $repo, $params);
+        $data = $account->github()->pulls($owner, $repo, $params);
 
         return GitHubPullResource::collection($data)
             ->additional(['meta' => ['total_count' => count($data)]]);

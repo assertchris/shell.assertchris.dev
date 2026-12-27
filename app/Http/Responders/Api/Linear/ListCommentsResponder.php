@@ -12,7 +12,7 @@ class ListCommentsResponder
 {
     public function __invoke(ListIssueRelationRequest $request, Account $account, string $identifier): AnonymousResourceCollection
     {
-        ['nodes' => $nodes, 'pageInfo' => $pageInfo] = (new LinearService($account))->listComments($identifier, $request->validated());
+        ['nodes' => $nodes, 'pageInfo' => $pageInfo] = $account->linear()->listComments($identifier, $request->validated());
 
         return CommentResource::collection($nodes)->additional(LinearService::pageMeta($pageInfo));
     }
