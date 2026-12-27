@@ -1,5 +1,6 @@
 <?php
 
+use App\Exceptions\Calendar\CalendarUnavailableException;
 use App\Models\Account;
 use App\Models\User;
 use App\Services\CalendarService;
@@ -137,7 +138,7 @@ test('show calendar entry returns 200 with full shape', function () {
     $this->mock(CalendarService::class, function ($mock) use ($entry) {
         $mock->shouldReceive('getEntry')
             ->once()
-            ->with(\Mockery::any(), 'evt1')
+            ->with(Mockery::any(), 'evt1')
             ->andReturn($entry);
     });
 
@@ -165,7 +166,7 @@ test('list calendar entries returns 503 on service error', function () {
     $this->mock(CalendarService::class, function ($mock) {
         $mock->shouldReceive('listEntries')
             ->once()
-            ->andThrow(new \RuntimeException('Google API error'));
+            ->andThrow(new CalendarUnavailableException('Calendar unavailable.'));
     });
 
     $this->getJson("/api/{$account->id}/calendar", [
@@ -182,7 +183,7 @@ test('show calendar entry returns 503 on service error', function () {
     $this->mock(CalendarService::class, function ($mock) {
         $mock->shouldReceive('getEntry')
             ->once()
-            ->andThrow(new \RuntimeException('Google API error'));
+            ->andThrow(new CalendarUnavailableException('Calendar unavailable.'));
     });
 
     $this->getJson("/api/{$account->id}/calendar/evt1", [
@@ -303,7 +304,7 @@ test('create calendar entry returns 503 on service error', function () {
     $this->mock(CalendarService::class, function ($mock) {
         $mock->shouldReceive('createEntry')
             ->once()
-            ->andThrow(new \RuntimeException('Google API error'));
+            ->andThrow(new CalendarUnavailableException('Calendar unavailable.'));
     });
 
     $this->postJson("/api/{$account->id}/calendar", [

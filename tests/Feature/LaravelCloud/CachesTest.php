@@ -143,7 +143,8 @@ test('purge edge cache returns 422 when none of path prefix or tag is provided',
     $this->postJson("/api/{$account->id}/laravel-cloud/environments/env-uuid-1234/purge-cache", [], [
         'Authorization' => 'Bearer '.$token->plainTextToken,
     ])
-        ->assertStatus(422);
+        ->assertStatus(422)
+        ->assertJsonValidationErrors('path');
 });
 
 test('429 from laravel cloud propagates as 429 with retry-after header', function () {

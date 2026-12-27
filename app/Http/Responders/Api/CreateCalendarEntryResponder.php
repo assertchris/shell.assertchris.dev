@@ -9,7 +9,6 @@ use App\Models\Account;
 use App\Services\CalendarService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
-use Symfony\Component\HttpKernel\Exception\HttpException;
 
 class CreateCalendarEntryResponder
 {
@@ -19,20 +18,12 @@ class CreateCalendarEntryResponder
     {
         $validated = $request->validated();
 
-        try {
-            $entry = $this->calendarService->createEntry($account, $validated);
+        $entry = $this->calendarService->createEntry($account, $validated);
 
-            TaggedCache::for(tags: ["calendar:{$account->id}"])->flush();
+        TaggedCache::for(tags: ["calendar:{$account->id}"])->flush();
 
-            return (new CalendarEntryResource($entry))
-                ->response()
-                ->setStatusCode(Response::HTTP_CREATED);
-        } catch (\Throwable $e) {
-            if ($e instanceof HttpException) {
-                throw $e;
-            }
-
-            abort(503, 'Unable to create calendar entry.');
-        }
+        return (new CalendarEntryResource($entry))
+            ->response()
+            ->setStatusCode(Response::HTTP_CREATED);
     }
 }

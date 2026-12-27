@@ -6,7 +6,6 @@ use App\Http\Requests\Slack\ListUsersRequest;
 use App\Models\Account;
 use App\Services\SlackService;
 use Illuminate\Http\JsonResponse;
-use Symfony\Component\HttpKernel\Exception\HttpException;
 
 class ListSlackUsersResponder
 {
@@ -16,16 +15,8 @@ class ListSlackUsersResponder
     {
         $cursor = $request->validated('cursor');
 
-        try {
-            $result = $this->slackService->listUsers($account, $cursor ?: null);
+        $result = $this->slackService->listUsers($account, $cursor ?: null);
 
-            return response()->json(['data' => $result['users'], 'meta' => ['next_cursor' => $result['next_cursor']]]);
-        } catch (\Throwable $e) {
-            if ($e instanceof HttpException) {
-                throw $e;
-            }
-
-            return response()->json(['error' => 'Slack API unavailable: '.$e->getMessage()], 503);
-        }
+        return response()->json(['data' => $result['users'], 'meta' => ['next_cursor' => $result['next_cursor']]]);
     }
 }

@@ -1,5 +1,6 @@
 <?php
 
+use App\Exceptions\Slack\SlackUnavailableException;
 use App\Models\Account;
 use App\Models\User;
 use App\Services\SlackService;
@@ -57,7 +58,7 @@ test('send slack message returns ts on success', function () {
     $this->mock(SlackService::class, function ($mock) use ($account) {
         $mock->shouldReceive('sendMessage')
             ->once()
-            ->with(\Mockery::on(fn ($a) => $a->is($account)), 'C001', 'Hello world')
+            ->with(Mockery::on(fn ($a) => $a->is($account)), 'C001', 'Hello world')
             ->andReturn(['ok' => true, 'ts' => '1234567890.000100']);
     });
 
@@ -76,12 +77,12 @@ test('send slack message returns 503 on service error', function () {
     $this->mock(SlackService::class, function ($mock) {
         $mock->shouldReceive('sendMessage')
             ->once()
-            ->andThrow(new \RuntimeException('message_too_long'));
+            ->andThrow(new SlackUnavailableException('upstream_error'));
     });
 
     $this->postJson("/api/slack/{$account->id}/channels/C001/messages", ['text' => 'Hello'], [
         'Authorization' => 'Bearer '.$token->plainTextToken,
     ])
         ->assertServiceUnavailable()
-        ->assertJsonPath('error', 'Slack API unavailable: message_too_long');
+        ->assertJsonPath('error', 'Slack API unavailable.');
 });

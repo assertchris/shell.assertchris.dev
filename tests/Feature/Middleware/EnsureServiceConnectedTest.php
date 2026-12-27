@@ -1,5 +1,6 @@
 <?php
 
+use App\Exceptions\Mailbox\MailboxUnavailableException;
 use App\Http\Middleware\EnsureServiceConnected;
 use App\Models\Account;
 use App\Models\User;
@@ -48,7 +49,7 @@ test('service connected middleware passes for mail when connected', function () 
     $token = $user->createToken('test');
 
     $this->mock(MailboxService::class, function ($mock) {
-        $mock->shouldReceive('connect')->once()->andThrow(new RuntimeException('Connection refused'));
+        $mock->shouldReceive('connect')->once()->andThrow(new MailboxUnavailableException('Mailbox unavailable.'));
     });
 
     $this->getJson("/api/{$account->id}/mailbox", [

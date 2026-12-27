@@ -1,11 +1,18 @@
 <?php
 
+use App\Exceptions\Calendar\CalendarUnavailableException;
+use App\Exceptions\GitHub\GitHubAuthException;
+use App\Exceptions\GitHub\GitHubClientException;
+use App\Exceptions\GitHub\GitHubRateLimitException;
+use App\Exceptions\GitHub\GitHubScopeException;
 use App\Exceptions\LaravelCloud\LaravelCloudAuthException;
 use App\Exceptions\LaravelCloud\LaravelCloudClientException;
 use App\Exceptions\LaravelCloud\LaravelCloudRateLimitException;
 use App\Exceptions\Linear\LinearAuthException;
 use App\Exceptions\Linear\LinearClientException;
 use App\Exceptions\Linear\LinearRateLimitException;
+use App\Exceptions\Mailbox\MailboxUnavailableException;
+use App\Exceptions\Slack\SlackUnavailableException;
 use App\Http\Middleware\EnforceTokenIpBinding;
 use App\Http\Middleware\EnsureAccountOwnership;
 use App\Http\Middleware\EnsurePermission;
@@ -34,6 +41,34 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->renderable(function (GitHubAuthException $e): JsonResponse {
+            return response()->json(['error' => 'GitHub authentication failed.'], 401);
+        });
+
+        $exceptions->renderable(function (GitHubScopeException $e): JsonResponse {
+            return response()->json(['error' => 'GitHub token lacks the required scope.'], 403);
+        });
+
+        $exceptions->renderable(function (GitHubRateLimitException $e): JsonResponse {
+            return response()->json(['error' => 'GitHub rate limit exceeded.'], 429, ['Retry-After' => $e->retryAfter]);
+        });
+
+        $exceptions->renderable(function (GitHubClientException $e): JsonResponse {
+            return response()->json(['error' => 'GitHub API error.'], 502);
+        });
+
+        $exceptions->renderable(function (SlackUnavailableException $e): JsonResponse {
+            return response()->json(['error' => 'Slack API unavailable.'], 503);
+        });
+
+        $exceptions->renderable(function (MailboxUnavailableException $e): JsonResponse {
+            return response()->json(['error' => 'Unable to connect to mailbox.'], 503);
+        });
+
+        $exceptions->renderable(function (CalendarUnavailableException $e): JsonResponse {
+            return response()->json(['error' => 'Calendar unavailable.'], 503);
+        });
+
         $exceptions->renderable(function (LaravelCloudAuthException $e): JsonResponse {
             return response()->json(['error' => $e->getMessage()], 401);
         });
