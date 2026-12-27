@@ -4,9 +4,13 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\AccessTokenResource\Pages;
 use App\Models\PersonalAccessToken;
+use App\Models\User;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
+use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
+use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -27,8 +31,24 @@ class AccessTokenResource extends Resource
     public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()
-            ->where('tokenable_type', \App\Models\User::class)
+            ->where('tokenable_type', User::class)
             ->where('tokenable_id', auth()->id());
+    }
+
+    public static function form(Schema $schema): Schema
+    {
+        return $schema
+            ->columns(2)
+            ->components([
+                TextInput::make('name')
+                    ->required()
+                    ->maxLength(255)
+                    ->columnSpanFull(),
+                DateTimePicker::make('expires_at')
+                    ->label('Expires at')
+                    ->helperText('Leave blank for a token that never expires.')
+                    ->columnSpanFull(),
+            ]);
     }
 
     public static function table(Table $table): Table

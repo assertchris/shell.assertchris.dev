@@ -243,3 +243,8 @@ protected function isAccessible(User $user, ?string $path = null): bool
 - IMPORTANT: Activate `tailwindcss-development` every time you're working with a Tailwind CSS or styling-related task.
 </laravel-boost-guidelines>
 
+## Project Rules
+
+Rules for this codebase live in `.claude/rules/*.md`. Before editing files that match a rule file's `paths:` header, read that rule file in full. These rules override anything you find by copying neighbouring code: if existing code breaks a rule, follow the rule and say so, rather than repeating the old pattern.
+
+- `.claude/rules/filament-resources.md`: forms and tables are defined on the Filament Resource, never on the Create/Edit pages.
