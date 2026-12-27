@@ -11,13 +11,15 @@ Accept: application/vnd.api+json
 
 A Linear personal API key must be added via the admin panel (Accounts → Edit → Linear section). Enable the **Linear** toggle and paste your API key. To create a key, log in to [linear.app](https://linear.app), open **Settings → Account → Security & access**, and create a new personal API key.
 
+Every key, in requests and responses, is snake_case (`team_id`, `priority_label`, `created_at`). Dates are ISO 8601 strings.
+
 All Linear endpoints are prefixed with `/api/{account}/linear/` where `{account}` is your account ID. Responses are JSON, and the payload is always in a `data` envelope.
 
 ## Special Behaviour
 
 **List endpoints are cursor paginated.** They accept `first` (page size, default `50`, maximum `100`) and `after` (a cursor). The response adds `meta: {next_cursor, has_next_page}`. While `has_next_page` is `true`, pass `meta.next_cursor` as `after` to fetch the next page. Values of `first` above `100` are clamped to `100`.
 
-**Issue responses are trimmed.** Issue payloads include `id`, `identifier`, `title`, `url`, `priority`, `priorityLabel`, `state`, `team` and the timestamps by default. Add `?include=description,labels,assignee,cycle,project,parent` to embed more. Create, update, move, assign and archive responses always include every extra. Some JSON examples below show these extras for illustration.
+**Issue responses are trimmed.** Issue payloads include `id`, `identifier`, `title`, `url`, `priority`, `priority_label`, `state`, `team` and the timestamps by default. Add `?include=description,labels,assignee,cycle,project,parent` to embed more. Create, update, move, assign and archive responses always include every extra. Some JSON examples below show these extras for illustration.
 
 **Issues can be addressed two ways.** Any `{identifier}` accepts either the human identifier (`ENG-123`) or the issue UUID.
 
@@ -243,7 +245,7 @@ curl -s "https://your-domain.com/api/1/linear/issues?state_types[]=started&first
       "title": "Fix login redirect",
       "description": "Users land on a blank page after login.",
       "priority": 2,
-      "priorityLabel": "High",
+      "priority_label": "High",
       "url": "https://linear.app/acme/issue/ENG-123/fix-login-redirect",
       "state": {
         "id": "a1b2c3d4-0000-4000-8000-000000000001",
@@ -266,9 +268,9 @@ curl -s "https://your-domain.com/api/1/linear/issues?state_types[]=started&first
           "color": "#eb5757"
         }
       ],
-      "createdAt": "2026-12-20T09:00:00Z",
-      "updatedAt": "2026-12-24T14:30:00Z",
-      "archivedAt": null
+      "created_at": "2026-12-20T09:00:00Z",
+      "updated_at": "2026-12-24T14:30:00Z",
+      "archived_at": null
     }
   ],
   "meta": {
@@ -323,7 +325,7 @@ curl -s "https://your-domain.com/api/1/linear/issues/search?q=login&team=ENG" \
       "title": "Fix login redirect",
       "description": "Users land on a blank page after login.",
       "priority": 2,
-      "priorityLabel": "High",
+      "priority_label": "High",
       "url": "https://linear.app/acme/issue/ENG-123/fix-login-redirect",
       "state": {
         "id": "a1b2c3d4-0000-4000-8000-000000000001",
@@ -346,9 +348,9 @@ curl -s "https://your-domain.com/api/1/linear/issues/search?q=login&team=ENG" \
           "color": "#eb5757"
         }
       ],
-      "createdAt": "2026-12-20T09:00:00Z",
-      "updatedAt": "2026-12-24T14:30:00Z",
-      "archivedAt": null
+      "created_at": "2026-12-20T09:00:00Z",
+      "updated_at": "2026-12-24T14:30:00Z",
+      "archived_at": null
     }
   ],
   "meta": {
@@ -393,7 +395,7 @@ curl -s "https://your-domain.com/api/1/linear/issues/ENG-123" \
     "title": "Fix login redirect",
     "description": "Users land on a blank page after login.",
     "priority": 2,
-    "priorityLabel": "High",
+    "priority_label": "High",
     "url": "https://linear.app/acme/issue/ENG-123/fix-login-redirect",
     "state": {
       "id": "a1b2c3d4-0000-4000-8000-000000000001",
@@ -416,9 +418,9 @@ curl -s "https://your-domain.com/api/1/linear/issues/ENG-123" \
         "color": "#eb5757"
       }
     ],
-    "createdAt": "2026-12-20T09:00:00Z",
-    "updatedAt": "2026-12-24T14:30:00Z",
-    "archivedAt": null
+    "created_at": "2026-12-20T09:00:00Z",
+    "updated_at": "2026-12-24T14:30:00Z",
+    "archived_at": null
   }
 }
 ```
@@ -469,7 +471,7 @@ curl -s -X POST "https://your-domain.com/api/1/linear/issues" \
     "title": "Fix login redirect",
     "description": "Users land on a blank page after login.",
     "priority": 2,
-    "priorityLabel": "High",
+    "priority_label": "High",
     "url": "https://linear.app/acme/issue/ENG-123/fix-login-redirect",
     "state": {
       "id": "a1b2c3d4-0000-4000-8000-000000000001",
@@ -492,9 +494,9 @@ curl -s -X POST "https://your-domain.com/api/1/linear/issues" \
         "color": "#eb5757"
       }
     ],
-    "createdAt": "2026-12-20T09:00:00Z",
-    "updatedAt": "2026-12-24T14:30:00Z",
-    "archivedAt": null
+    "created_at": "2026-12-20T09:00:00Z",
+    "updated_at": "2026-12-24T14:30:00Z",
+    "archived_at": null
   }
 }
 ```
@@ -545,7 +547,7 @@ curl -s -X PATCH "https://your-domain.com/api/1/linear/issues/ENG-123" \
     "title": "Fix login redirect",
     "description": "Users land on a blank page after login.",
     "priority": 2,
-    "priorityLabel": "High",
+    "priority_label": "High",
     "url": "https://linear.app/acme/issue/ENG-123/fix-login-redirect",
     "state": {
       "id": "a1b2c3d4-0000-4000-8000-000000000001",
@@ -568,9 +570,9 @@ curl -s -X PATCH "https://your-domain.com/api/1/linear/issues/ENG-123" \
         "color": "#eb5757"
       }
     ],
-    "createdAt": "2026-12-20T09:00:00Z",
-    "updatedAt": "2026-12-24T14:30:00Z",
-    "archivedAt": null
+    "created_at": "2026-12-20T09:00:00Z",
+    "updated_at": "2026-12-24T14:30:00Z",
+    "archived_at": null
   }
 }
 ```
@@ -615,7 +617,7 @@ curl -s -X POST "https://your-domain.com/api/1/linear/issues/ENG-123/move" \
     "title": "Fix login redirect",
     "description": "Users land on a blank page after login.",
     "priority": 2,
-    "priorityLabel": "High",
+    "priority_label": "High",
     "url": "https://linear.app/acme/issue/ENG-123/fix-login-redirect",
     "state": {
       "id": "a1b2c3d4-0000-4000-8000-000000000001",
@@ -638,9 +640,9 @@ curl -s -X POST "https://your-domain.com/api/1/linear/issues/ENG-123/move" \
         "color": "#eb5757"
       }
     ],
-    "createdAt": "2026-12-20T09:00:00Z",
-    "updatedAt": "2026-12-24T14:30:00Z",
-    "archivedAt": null
+    "created_at": "2026-12-20T09:00:00Z",
+    "updated_at": "2026-12-24T14:30:00Z",
+    "archived_at": null
   }
 }
 ```
@@ -684,7 +686,7 @@ curl -s -X POST "https://your-domain.com/api/1/linear/issues/ENG-123/assign" \
     "title": "Fix login redirect",
     "description": "Users land on a blank page after login.",
     "priority": 2,
-    "priorityLabel": "High",
+    "priority_label": "High",
     "url": "https://linear.app/acme/issue/ENG-123/fix-login-redirect",
     "state": {
       "id": "a1b2c3d4-0000-4000-8000-000000000001",
@@ -707,9 +709,9 @@ curl -s -X POST "https://your-domain.com/api/1/linear/issues/ENG-123/assign" \
         "color": "#eb5757"
       }
     ],
-    "createdAt": "2026-12-20T09:00:00Z",
-    "updatedAt": "2026-12-24T14:30:00Z",
-    "archivedAt": null
+    "created_at": "2026-12-20T09:00:00Z",
+    "updated_at": "2026-12-24T14:30:00Z",
+    "archived_at": null
   }
 }
 ```
@@ -752,7 +754,7 @@ curl -s -X POST "https://your-domain.com/api/1/linear/issues/ENG-123/unassign" \
     "title": "Fix login redirect",
     "description": "Users land on a blank page after login.",
     "priority": 2,
-    "priorityLabel": "High",
+    "priority_label": "High",
     "url": "https://linear.app/acme/issue/ENG-123/fix-login-redirect",
     "state": {
       "id": "a1b2c3d4-0000-4000-8000-000000000001",
@@ -772,9 +774,9 @@ curl -s -X POST "https://your-domain.com/api/1/linear/issues/ENG-123/unassign" \
         "color": "#eb5757"
       }
     ],
-    "createdAt": "2026-12-20T09:00:00Z",
-    "updatedAt": "2026-12-24T14:30:00Z",
-    "archivedAt": null
+    "created_at": "2026-12-20T09:00:00Z",
+    "updated_at": "2026-12-24T14:30:00Z",
+    "archived_at": null
   }
 }
 ```
@@ -817,7 +819,7 @@ curl -s -X POST "https://your-domain.com/api/1/linear/issues/ENG-123/assign-to-m
     "title": "Fix login redirect",
     "description": "Users land on a blank page after login.",
     "priority": 2,
-    "priorityLabel": "High",
+    "priority_label": "High",
     "url": "https://linear.app/acme/issue/ENG-123/fix-login-redirect",
     "state": {
       "id": "a1b2c3d4-0000-4000-8000-000000000001",
@@ -840,9 +842,9 @@ curl -s -X POST "https://your-domain.com/api/1/linear/issues/ENG-123/assign-to-m
         "color": "#eb5757"
       }
     ],
-    "createdAt": "2026-12-20T09:00:00Z",
-    "updatedAt": "2026-12-24T14:30:00Z",
-    "archivedAt": null
+    "created_at": "2026-12-20T09:00:00Z",
+    "updated_at": "2026-12-24T14:30:00Z",
+    "archived_at": null
   }
 }
 ```
@@ -885,7 +887,7 @@ curl -s -X POST "https://your-domain.com/api/1/linear/issues/ENG-123/archive" \
     "title": "Fix login redirect",
     "description": "Users land on a blank page after login.",
     "priority": 2,
-    "priorityLabel": "High",
+    "priority_label": "High",
     "url": "https://linear.app/acme/issue/ENG-123/fix-login-redirect",
     "state": {
       "id": "a1b2c3d4-0000-4000-8000-000000000001",
@@ -908,9 +910,9 @@ curl -s -X POST "https://your-domain.com/api/1/linear/issues/ENG-123/archive" \
         "color": "#eb5757"
       }
     ],
-    "createdAt": "2026-12-20T09:00:00Z",
-    "updatedAt": "2026-12-24T14:30:00Z",
-    "archivedAt": "2026-12-26T10:00:00Z"
+    "created_at": "2026-12-20T09:00:00Z",
+    "updated_at": "2026-12-24T14:30:00Z",
+    "archived_at": "2026-12-26T10:00:00Z"
   }
 }
 ```
@@ -953,7 +955,7 @@ curl -s -X POST "https://your-domain.com/api/1/linear/issues/ENG-123/unarchive" 
     "title": "Fix login redirect",
     "description": "Users land on a blank page after login.",
     "priority": 2,
-    "priorityLabel": "High",
+    "priority_label": "High",
     "url": "https://linear.app/acme/issue/ENG-123/fix-login-redirect",
     "state": {
       "id": "a1b2c3d4-0000-4000-8000-000000000001",
@@ -976,9 +978,9 @@ curl -s -X POST "https://your-domain.com/api/1/linear/issues/ENG-123/unarchive" 
         "color": "#eb5757"
       }
     ],
-    "createdAt": "2026-12-20T09:00:00Z",
-    "updatedAt": "2026-12-24T14:30:00Z",
-    "archivedAt": null
+    "created_at": "2026-12-20T09:00:00Z",
+    "updated_at": "2026-12-24T14:30:00Z",
+    "archived_at": null
   }
 }
 ```
@@ -1023,9 +1025,9 @@ curl -s "https://your-domain.com/api/1/linear/issues/ENG-123/comments" \
         "id": "c3d4e5f6-0000-4000-8000-000000000003",
         "name": "Chris Pitt"
       },
-      "parentId": null,
-      "createdAt": "2026-12-24T15:00:00Z",
-      "updatedAt": "2026-12-24T15:00:00Z"
+      "parent_id": null,
+      "created_at": "2026-12-24T15:00:00Z",
+      "updated_at": "2026-12-24T15:00:00Z"
     }
   ],
   "meta": {
@@ -1075,9 +1077,9 @@ curl -s -X POST "https://your-domain.com/api/1/linear/issues/ENG-123/comments" \
       "id": "c3d4e5f6-0000-4000-8000-000000000003",
       "name": "Chris Pitt"
     },
-    "parentId": null,
-    "createdAt": "2026-12-24T15:00:00Z",
-    "updatedAt": "2026-12-24T15:00:00Z"
+    "parent_id": null,
+    "created_at": "2026-12-24T15:00:00Z",
+    "updated_at": "2026-12-24T15:00:00Z"
   }
 }
 ```
@@ -1122,9 +1124,9 @@ curl -s -X PATCH "https://your-domain.com/api/1/linear/comments/e5f6a7b8-0000-40
       "id": "c3d4e5f6-0000-4000-8000-000000000003",
       "name": "Chris Pitt"
     },
-    "parentId": null,
-    "createdAt": "2026-12-24T15:00:00Z",
-    "updatedAt": "2026-12-24T15:00:00Z"
+    "parent_id": null,
+    "created_at": "2026-12-24T15:00:00Z",
+    "updated_at": "2026-12-24T15:00:00Z"
   }
 }
 ```
@@ -1286,7 +1288,7 @@ curl -s -X POST "https://your-domain.com/api/1/linear/issues/ENG-123/labels" \
     "title": "Fix login redirect",
     "description": "Users land on a blank page after login.",
     "priority": 2,
-    "priorityLabel": "High",
+    "priority_label": "High",
     "url": "https://linear.app/acme/issue/ENG-123/fix-login-redirect",
     "state": {
       "id": "a1b2c3d4-0000-4000-8000-000000000001",
@@ -1309,9 +1311,9 @@ curl -s -X POST "https://your-domain.com/api/1/linear/issues/ENG-123/labels" \
         "color": "#eb5757"
       }
     ],
-    "createdAt": "2026-12-20T09:00:00Z",
-    "updatedAt": "2026-12-24T14:30:00Z",
-    "archivedAt": null
+    "created_at": "2026-12-20T09:00:00Z",
+    "updated_at": "2026-12-24T14:30:00Z",
+    "archived_at": null
   }
 }
 ```
@@ -1353,7 +1355,7 @@ curl -s -X DELETE "https://your-domain.com/api/1/linear/issues/ENG-123/labels/d4
     "title": "Fix login redirect",
     "description": "Users land on a blank page after login.",
     "priority": 2,
-    "priorityLabel": "High",
+    "priority_label": "High",
     "url": "https://linear.app/acme/issue/ENG-123/fix-login-redirect",
     "state": {
       "id": "a1b2c3d4-0000-4000-8000-000000000001",
@@ -1376,9 +1378,9 @@ curl -s -X DELETE "https://your-domain.com/api/1/linear/issues/ENG-123/labels/d4
         "color": "#eb5757"
       }
     ],
-    "createdAt": "2026-12-20T09:00:00Z",
-    "updatedAt": "2026-12-24T14:30:00Z",
-    "archivedAt": null
+    "created_at": "2026-12-20T09:00:00Z",
+    "updated_at": "2026-12-24T14:30:00Z",
+    "archived_at": null
   }
 }
 ```
@@ -1422,7 +1424,7 @@ curl -s "https://your-domain.com/api/1/linear/issues/ENG-123/children" \
       "title": "Add redirect test",
       "description": "Users land on a blank page after login.",
       "priority": 2,
-      "priorityLabel": "High",
+      "priority_label": "High",
       "url": "https://linear.app/acme/issue/ENG-123/fix-login-redirect",
       "state": {
         "id": "a1b2c3d4-0000-4000-8000-000000000001",
@@ -1445,10 +1447,10 @@ curl -s "https://your-domain.com/api/1/linear/issues/ENG-123/children" \
           "color": "#eb5757"
         }
       ],
-      "createdAt": "2026-12-20T09:00:00Z",
-      "updatedAt": "2026-12-24T14:30:00Z",
-      "archivedAt": null,
-      "parentId": "3f1c2a9e-1b7d-4c55-9a0e-6d2f8b7c1a10"
+      "created_at": "2026-12-20T09:00:00Z",
+      "updated_at": "2026-12-24T14:30:00Z",
+      "archived_at": null,
+      "parent_id": "3f1c2a9e-1b7d-4c55-9a0e-6d2f8b7c1a10"
     }
   ],
   "meta": {
@@ -1500,7 +1502,7 @@ curl -s -X POST "https://your-domain.com/api/1/linear/issues/ENG-123/children" \
     "title": "Add redirect test",
     "description": "Users land on a blank page after login.",
     "priority": 2,
-    "priorityLabel": "High",
+    "priority_label": "High",
     "url": "https://linear.app/acme/issue/ENG-123/fix-login-redirect",
     "state": {
       "id": "a1b2c3d4-0000-4000-8000-000000000001",
@@ -1523,10 +1525,10 @@ curl -s -X POST "https://your-domain.com/api/1/linear/issues/ENG-123/children" \
         "color": "#eb5757"
       }
     ],
-    "createdAt": "2026-12-20T09:00:00Z",
-    "updatedAt": "2026-12-24T14:30:00Z",
-    "archivedAt": null,
-    "parentId": "3f1c2a9e-1b7d-4c55-9a0e-6d2f8b7c1a10"
+    "created_at": "2026-12-20T09:00:00Z",
+    "updated_at": "2026-12-24T14:30:00Z",
+    "archived_at": null,
+    "parent_id": "3f1c2a9e-1b7d-4c55-9a0e-6d2f8b7c1a10"
   }
 }
 ```
@@ -1571,7 +1573,7 @@ curl -s -X PUT "https://your-domain.com/api/1/linear/issues/ENG-123/parent" \
     "title": "Add redirect test",
     "description": "Users land on a blank page after login.",
     "priority": 2,
-    "priorityLabel": "High",
+    "priority_label": "High",
     "url": "https://linear.app/acme/issue/ENG-123/fix-login-redirect",
     "state": {
       "id": "a1b2c3d4-0000-4000-8000-000000000001",
@@ -1594,10 +1596,10 @@ curl -s -X PUT "https://your-domain.com/api/1/linear/issues/ENG-123/parent" \
         "color": "#eb5757"
       }
     ],
-    "createdAt": "2026-12-20T09:00:00Z",
-    "updatedAt": "2026-12-24T14:30:00Z",
-    "archivedAt": null,
-    "parentId": "3f1c2a9e-1b7d-4c55-9a0e-6d2f8b7c1a10"
+    "created_at": "2026-12-20T09:00:00Z",
+    "updated_at": "2026-12-24T14:30:00Z",
+    "archived_at": null,
+    "parent_id": "3f1c2a9e-1b7d-4c55-9a0e-6d2f8b7c1a10"
   }
 }
 ```
@@ -1638,7 +1640,7 @@ curl -s -X DELETE "https://your-domain.com/api/1/linear/issues/ENG-123/parent" \
     "title": "Fix login redirect",
     "description": "Users land on a blank page after login.",
     "priority": 2,
-    "priorityLabel": "High",
+    "priority_label": "High",
     "url": "https://linear.app/acme/issue/ENG-123/fix-login-redirect",
     "state": {
       "id": "a1b2c3d4-0000-4000-8000-000000000001",
@@ -1661,10 +1663,10 @@ curl -s -X DELETE "https://your-domain.com/api/1/linear/issues/ENG-123/parent" \
         "color": "#eb5757"
       }
     ],
-    "createdAt": "2026-12-20T09:00:00Z",
-    "updatedAt": "2026-12-24T14:30:00Z",
-    "archivedAt": null,
-    "parentId": null
+    "created_at": "2026-12-20T09:00:00Z",
+    "updated_at": "2026-12-24T14:30:00Z",
+    "archived_at": null,
+    "parent_id": null
   }
 }
 ```
@@ -1705,7 +1707,7 @@ curl -s "https://your-domain.com/api/1/linear/issues/ENG-123/attachments" \
       "id": "f6a7b8c9-0000-4000-8000-000000000006",
       "title": "Design spec",
       "url": "https://example.com/spec",
-      "createdAt": "2026-12-24T15:00:00Z"
+      "created_at": "2026-12-24T15:00:00Z"
     }
   ],
   "meta": {
@@ -1752,7 +1754,7 @@ curl -s -X POST "https://your-domain.com/api/1/linear/issues/ENG-123/attachments
     "id": "f6a7b8c9-0000-4000-8000-000000000006",
     "title": "Design spec",
     "url": "https://example.com/spec",
-    "createdAt": "2026-12-24T15:00:00Z"
+    "created_at": "2026-12-24T15:00:00Z"
   }
 }
 ```
@@ -1792,19 +1794,42 @@ curl -s "https://your-domain.com/api/1/linear/issues/ENG-123/history" \
   "data": [
     {
       "id": "a7b8c9d0-0000-4000-8000-000000000007",
+      "created_at": "2026-12-24T14:30:00Z",
+      "updated_at": "2026-12-24T14:30:00Z",
+      "archived": false,
       "actor": {
         "id": "c3d4e5f6-0000-4000-8000-000000000003",
-        "name": "Chris Pitt"
+        "name": "Chris Pitt",
+        "display_name": "chris",
+        "email": "chris@example.com",
+        "active": true
       },
-      "fromState": {
+      "from_state": {
         "id": "x",
-        "name": "Todo"
+        "name": "Todo",
+        "type": "unstarted"
       },
-      "toState": {
+      "to_state": {
         "id": "a1b2c3d4-0000-4000-8000-000000000001",
-        "name": "In Progress"
+        "name": "In Progress",
+        "type": "started"
       },
-      "createdAt": "2026-12-24T14:30:00Z"
+      "from_assignee": null,
+      "to_assignee": null,
+      "from_parent": null,
+      "to_parent": null,
+      "from_priority": null,
+      "to_priority": null,
+      "from_title": null,
+      "to_title": null,
+      "added_labels": [
+        {
+          "id": "d4e5f6a7-0000-4000-8000-000000000004",
+          "name": "bug",
+          "color": "#eb5757"
+        }
+      ],
+      "removed_labels": []
     }
   ],
   "meta": {

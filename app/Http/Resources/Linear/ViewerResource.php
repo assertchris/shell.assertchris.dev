@@ -17,7 +17,7 @@ class ViewerResource extends JsonResource
         return [
             'id' => $viewer['id'],
             'name' => $viewer['name'] ?? null,
-            'displayName' => $viewer['displayName'] ?? null,
+            'display_name' => $viewer['displayName'] ?? null,
             'email' => $viewer['email'] ?? null,
             'teams' => array_map(fn (array $team) => [
                 'id' => $team['id'],

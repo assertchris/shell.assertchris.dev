@@ -20,12 +20,12 @@ class IssueResource extends JsonResource
             'title' => $issue['title'] ?? null,
             'url' => $issue['url'] ?? null,
             'priority' => $issue['priority'] ?? null,
-            'priorityLabel' => $issue['priorityLabel'] ?? null,
+            'priority_label' => $issue['priorityLabel'] ?? null,
             'state' => $this->mapped($issue, 'state', ['id', 'name', 'type']),
             'team' => $this->mapped($issue, 'team', ['id', 'key', 'name']),
-            'createdAt' => $issue['createdAt'] ?? null,
-            'updatedAt' => $issue['updatedAt'] ?? null,
-            'archivedAt' => $issue['archivedAt'] ?? null,
+            'created_at' => $issue['createdAt'] ?? null,
+            'updated_at' => $issue['updatedAt'] ?? null,
+            'archived_at' => $issue['archivedAt'] ?? null,
         ];
 
         if (array_key_exists('description', $issue)) {
@@ -39,7 +39,7 @@ class IssueResource extends JsonResource
             );
         }
 
-        foreach (['assignee' => ['id', 'name', 'displayName'], 'cycle' => ['id', 'number', 'name'], 'project' => ['id', 'name'], 'parent' => ['id', 'identifier', 'title']] as $key => $fields) {
+        foreach (['assignee' => ['id', 'name', 'display_name' => 'displayName'], 'cycle' => ['id', 'number', 'name'], 'project' => ['id', 'name'], 'parent' => ['id', 'identifier', 'title']] as $key => $fields) {
             if (array_key_exists($key, $issue)) {
                 $data[$key] = $this->mapped($issue, $key, $fields);
             }
@@ -50,7 +50,7 @@ class IssueResource extends JsonResource
 
     /**
      * @param  array<string, mixed>  $issue
-     * @param  string[]  $fields
+     * @param  array<int|string, string>  $fields
      * @return array<string, mixed>|null
      */
     private function mapped(array $issue, string $key, array $fields): ?array
@@ -59,6 +59,8 @@ class IssueResource extends JsonResource
             return null;
         }
 
-        return collect($fields)->mapWithKeys(fn (string $field) => [$field => $issue[$key][$field] ?? null])->all();
+        return collect($fields)
+            ->mapWithKeys(fn (string $upstream, int|string $name) => [is_int($name) ? $upstream : $name => $issue[$key][$upstream] ?? null])
+            ->all();
     }
 }

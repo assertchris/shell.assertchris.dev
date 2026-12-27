@@ -15,7 +15,7 @@ class UserResource extends JsonResource
         return [
             'id' => $this->resource['id'],
             'name' => $this->resource['name'] ?? null,
-            'displayName' => $this->resource['displayName'] ?? null,
+            'display_name' => $this->resource['displayName'] ?? null,
             'email' => $this->resource['email'] ?? null,
             'active' => $this->resource['active'] ?? null,
         ];

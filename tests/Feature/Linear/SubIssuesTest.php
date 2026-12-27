@@ -115,7 +115,7 @@ test('children list shapes the resource', function () use ($issue) {
     $this->getJson("/api/{$account->id}/linear/issues/{$issue}/children", $headers)
         ->assertJsonPath('data.0.identifier', 'ENG-2')
         ->assertJsonPath('data.0.state.name', 'Todo')
-        ->assertJsonPath('data.0.parentId', $issue);
+        ->assertJsonPath('data.0.parent_id', $issue);
 });
 
 test('create sub-issue defaults the team to the parent team', function () use ($issue) {

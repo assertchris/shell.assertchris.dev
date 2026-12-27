@@ -20,7 +20,7 @@ class SubIssueResource extends JsonResource
             'priority' => $this->resource['priority'] ?? null,
             'state' => isset($this->resource['state']) ? new WorkflowStateResource($this->resource['state']) : null,
             'assignee' => isset($this->resource['assignee']) ? new UserResource($this->resource['assignee']) : null,
-            'parentId' => $this->resource['parent']['id'] ?? null,
+            'parent_id' => $this->resource['parent']['id'] ?? null,
         ];
     }
 }
