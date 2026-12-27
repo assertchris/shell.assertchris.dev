@@ -7,10 +7,9 @@ use App\Services\CalendarService;
 use App\Services\SlackService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Route;
 
 uses(RefreshDatabase::class);
-
-// google_calendar_read
 
 test('permission middleware blocks calendar list when google_calendar_read is false', function () {
     $user = User::factory()->create();
@@ -53,8 +52,6 @@ test('permission middleware blocks calendar show when google_calendar_read is fa
         ->assertJson(['message' => 'Forbidden.']);
 });
 
-// slack_read
-
 test('permission middleware blocks slack channels when slack_read is false', function () {
     $user = User::factory()->create();
     $account = Account::factory()->withSlack()->for($user)->create(['slack_read' => false]);
@@ -75,7 +72,7 @@ test('permission middleware allows slack channels when slack_read is true', func
     $this->mock(SlackService::class, function ($mock) use ($account) {
         $mock->shouldReceive('listChannels')
             ->once()
-            ->with(\Mockery::on(fn ($a) => $a->is($account)), null)
+            ->with(Mockery::on(fn ($a) => $a->is($account)), null)
             ->andReturn([]);
     });
 
@@ -109,8 +106,6 @@ test('permission middleware blocks slack users when slack_read is false', functi
         ->assertJson(['message' => 'Forbidden.']);
 });
 
-// slack_write
-
 test('permission middleware blocks send slack message when slack_write is false', function () {
     $user = User::factory()->create();
     $account = Account::factory()->withSlack()->withSlackReadOnly()->for($user)->create();
@@ -131,7 +126,7 @@ test('permission middleware allows send slack message when slack_write is true',
     $this->mock(SlackService::class, function ($mock) use ($account) {
         $mock->shouldReceive('sendMessage')
             ->once()
-            ->with(\Mockery::on(fn ($a) => $a->is($account)), 'C123', 'hello')
+            ->with(Mockery::on(fn ($a) => $a->is($account)), 'C123', 'hello')
             ->andReturn(['ts' => '1234567890.000001', 'ok' => true]);
     });
 
@@ -152,8 +147,6 @@ test('permission middleware blocks open slack conversation when slack_write is f
         ->assertForbidden()
         ->assertJson(['message' => 'Forbidden.']);
 });
-
-// middleware ordering: EnsureServiceConnected before EnsurePermission
 
 test('disconnected service returns 404 before permission check is reached', function () {
     $user = User::factory()->create();
@@ -185,15 +178,13 @@ test('disconnected calendar returns 404 before permission check is reached', fun
         ->assertNotFound();
 });
 
-// misconfiguration
-
 test('permission middleware throws InvalidArgumentException for unknown permission', function () {
     $account = Account::factory()->create();
 
     $middleware = new EnsurePermission;
     $request = Request::create('/test');
     $request->setRouteResolver(function () use ($account, $request) {
-        $route = new \Illuminate\Routing\Route('GET', '/test', []);
+        $route = new Route('GET', '/test', []);
         $route->bind($request);
         $route->setParameter('account', $account);
 
@@ -201,5 +192,5 @@ test('permission middleware throws InvalidArgumentException for unknown permissi
     });
 
     expect(fn () => $middleware->handle($request, fn () => response('ok'), 'nonexistent_permission'))
-        ->toThrow(\InvalidArgumentException::class, 'Unknown permission: nonexistent_permission');
+        ->toThrow(InvalidArgumentException::class, 'Unknown permission: nonexistent_permission');
 });

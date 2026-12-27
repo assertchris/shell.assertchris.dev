@@ -5,8 +5,6 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
-// --- Boolean casts ---
-
 it('casts google_calendar_read to boolean', function () {
     $account = Account::factory()->create(['google_calendar_read' => 1]);
 
@@ -42,8 +40,6 @@ it('casts slack_write to boolean', function () {
 
     expect($account->fresh()->slack_write)->toBeFalse()->toBeBool();
 });
-
-// --- Mass assignability ---
 
 it('allows google_calendar_read to be mass assigned', function () {
     $account = Account::factory()->make();
@@ -87,8 +83,6 @@ it('allows slack_write to be mass assigned', function () {
     expect($account->slack_write)->toBeFalse();
 });
 
-// --- Default column values ---
-
 it('defaults all fine-grained permission columns to true on a freshly created account', function () {
     $account = Account::factory()->create();
 
@@ -100,8 +94,6 @@ it('defaults all fine-grained permission columns to true on a freshly created ac
         ->slack_read->toBeTrue()
         ->slack_write->toBeTrue();
 });
-
-// --- Factory states ---
 
 it('withGoogleCalendar state sets google_calendar_read and google_calendar_write to true', function () {
     $account = Account::factory()->withGoogleCalendar()->create();

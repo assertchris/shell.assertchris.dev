@@ -14,14 +14,11 @@ beforeEach(function () {
     Config::set('cache.default', 'array');
 });
 
-// Account cache
-
 test('account resolveRouteBinding caches and second call skips DB', function () {
     $account = Account::factory()->create();
 
     $model = new Account;
 
-    // Warm the cache
     $model->resolveRouteBinding($account->id);
 
     expect(TaggedCache::for(tags: ['accounts'], context: ['id' => $account->id])->get())->not->toBeNull();
@@ -40,12 +37,9 @@ test('account resolveRouteBinding caches and second call skips DB', function () 
     DB::disableQueryLog();
 });
 
-// User cache
-
 test('user findCached caches and second call skips DB', function () {
     $user = User::factory()->create();
 
-    // Warm the cache
     User::findCached($user->id);
 
     expect(TaggedCache::for(tags: ['users'], context: ['id' => $user->id])->get())->not->toBeNull();
@@ -64,15 +58,12 @@ test('user findCached caches and second call skips DB', function () {
     DB::disableQueryLog();
 });
 
-// Token cache
-
 test('token findToken caches and second call skips DB', function () {
     $user = User::factory()->create();
     $tokenResult = $user->createToken('test-token');
     $rawToken = explode('|', $tokenResult->plainTextToken)[1];
     $hash = hash('sha256', $rawToken);
 
-    // Warm the cache
     PersonalAccessToken::findToken($tokenResult->plainTextToken);
 
     expect(TaggedCache::for(tags: ['tokens'], context: ['hash' => $hash])->get())->not->toBeNull();
@@ -90,8 +81,6 @@ test('token findToken caches and second call skips DB', function () {
 
     DB::disableQueryLog();
 });
-
-// AccountObserver
 
 test('AccountObserver saved flushes single-account cache entry', function () {
     $account = Account::factory()->create();
@@ -143,15 +132,12 @@ test('AccountObserver flushes old and new user tags when user_id changes', funct
     expect(TaggedCache::for(tags: ["account:user:{$newUser->id}"], context: ['page' => 1])->get())->toBeNull();
 });
 
-// PersonalAccessTokenObserver
-
 test('token saving hook patches last_used_at in cache and returns false to skip DB write', function () {
     $user = User::factory()->create();
     $tokenResult = $user->createToken('test-token');
     $rawToken = explode('|', $tokenResult->plainTextToken)[1];
     $hash = hash('sha256', $rawToken);
 
-    // Warm the cache
     PersonalAccessToken::findToken($tokenResult->plainTextToken);
 
     $pat = PersonalAccessToken::where('token', $hash)->first();
@@ -182,7 +168,6 @@ test('token saved hook clears cache entry', function () {
     $rawToken = explode('|', $tokenResult->plainTextToken)[1];
     $hash = hash('sha256', $rawToken);
 
-    // Warm the cache
     PersonalAccessToken::findToken($tokenResult->plainTextToken);
 
     expect(TaggedCache::for(tags: ['tokens'], context: ['hash' => $hash])->get())->not->toBeNull();
@@ -199,7 +184,6 @@ test('token deleted hook clears cache entry', function () {
     $rawToken = explode('|', $tokenResult->plainTextToken)[1];
     $hash = hash('sha256', $rawToken);
 
-    // Warm the cache
     PersonalAccessToken::findToken($tokenResult->plainTextToken);
 
     expect(TaggedCache::for(tags: ['tokens'], context: ['hash' => $hash])->get())->not->toBeNull();

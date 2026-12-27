@@ -31,15 +31,12 @@ test('second identical auth request skips personal_access_tokens DB query', func
 
     seedTokenIp($user);
 
-    // Warm the cache with first request
     $this->getJson('/api/status', ['Authorization' => 'Bearer '.$plainText])->assertSuccessful();
 
-    // Verify cache is warm
     expect(TaggedCache::for(tags: ['tokens'], context: ['hash' => $hash])->get())->not->toBeNull();
 
     DB::enableQueryLog();
 
-    // Second request should not query personal_access_tokens
     $this->getJson('/api/status', ['Authorization' => 'Bearer '.$plainText])->assertSuccessful();
 
     $queries = collect(DB::getQueryLog())
@@ -60,7 +57,6 @@ test('last_used_at update does not write to DB', function () {
 
     seedTokenIp($user);
 
-    // Warm the token cache
     $this->getJson('/api/status', ['Authorization' => 'Bearer '.$tokenResult->plainTextToken])->assertSuccessful();
 
     $pat = PersonalAccessToken::where('token', $hash)->first();
@@ -88,7 +84,6 @@ test('security field change writes to DB and busts cache', function () {
 
     seedTokenIp($user);
 
-    // Warm the token cache
     $this->getJson('/api/status', ['Authorization' => 'Bearer '.$tokenResult->plainTextToken])->assertSuccessful();
 
     expect(TaggedCache::for(tags: ['tokens'], context: ['hash' => $hash])->get())->not->toBeNull();
@@ -97,7 +92,6 @@ test('security field change writes to DB and busts cache', function () {
 
     DB::enableQueryLog();
 
-    // Change a security-relevant field
     $pat->forceFill(['last_ip_address' => '1.2.3.4'])->save();
 
     $queries = collect(DB::getQueryLog())
@@ -119,7 +113,6 @@ test('token deletion busts cache', function () {
 
     seedTokenIp($user);
 
-    // Warm the token cache
     $this->getJson('/api/status', ['Authorization' => 'Bearer '.$tokenResult->plainTextToken])->assertSuccessful();
 
     expect(TaggedCache::for(tags: ['tokens'], context: ['hash' => $hash])->get())->not->toBeNull();

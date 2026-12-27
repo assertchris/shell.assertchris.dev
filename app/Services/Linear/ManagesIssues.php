@@ -3,13 +3,8 @@
 namespace App\Services\Linear;
 
 use App\Exceptions\Linear\LinearClientException;
-use App\Services\LinearService;
 use Illuminate\Validation\ValidationException;
 
-/**
- * Batch A: teams, workflow states, users and issue core methods.
- * Relies on the shared helpers declared in {@see LinearService}.
- */
 trait ManagesIssues
 {
     /** @var string[] */

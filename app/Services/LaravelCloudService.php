@@ -20,10 +20,6 @@ class LaravelCloudService
         return ['laravel-cloud', "laravel-cloud:{$this->account->id}"];
     }
 
-    // -------------------------------------------------------------------------
-    // Applications (slow: 5 min)
-    // -------------------------------------------------------------------------
-
     /** @return array<mixed> */
     public function getApplications(): array
     {
@@ -41,10 +37,6 @@ class LaravelCloudService
             context: ['type' => 'application', 'id' => $id],
         )->remember(config('cache.ttl.laravel_cloud.slow'), fn () => $this->client()->get("/applications/{$id}"));
     }
-
-    // -------------------------------------------------------------------------
-    // Environments (slow: 5 min)
-    // -------------------------------------------------------------------------
 
     /** @return array<mixed> */
     public function getEnvironments(string $appId): array
@@ -64,10 +56,6 @@ class LaravelCloudService
         )->remember(config('cache.ttl.laravel_cloud.slow'), fn () => $this->client()->get("/environments/{$id}"));
     }
 
-    // -------------------------------------------------------------------------
-    // Environment logs (no cache)
-    // -------------------------------------------------------------------------
-
     /** @param array<string, mixed> $query
      * @return array<mixed>
      */
@@ -75,10 +63,6 @@ class LaravelCloudService
     {
         return $this->client()->get("/environments/{$id}/logs", $query);
     }
-
-    // -------------------------------------------------------------------------
-    // Environment metrics (fast: 60 s)
-    // -------------------------------------------------------------------------
 
     /** @param array<string, mixed> $query
      * @return array<mixed>
@@ -90,10 +74,6 @@ class LaravelCloudService
             context: array_merge($query, ['type' => 'environment-metrics', 'id' => $id]),
         )->remember(config('cache.ttl.laravel_cloud.fast'), fn () => $this->client()->get("/environments/{$id}/metrics", $query));
     }
-
-    // -------------------------------------------------------------------------
-    // Deployments (fast: 60 s)
-    // -------------------------------------------------------------------------
 
     /** @return array<mixed> */
     public function getDeployments(string $envId): array
@@ -113,20 +93,12 @@ class LaravelCloudService
         )->remember(config('cache.ttl.laravel_cloud.fast'), fn () => $this->client()->get("/deployments/{$id}"));
     }
 
-    // -------------------------------------------------------------------------
-    // Deployment logs (no cache)
-    // -------------------------------------------------------------------------
-
     /** @return array<mixed> */
     /** @param array<string, mixed> $query */
     public function getDeploymentLogs(string $id, array $query = []): array
     {
         return $this->client()->get("/deployments/{$id}/logs", $query);
     }
-
-    // -------------------------------------------------------------------------
-    // Instances (fast: 60 s)
-    // -------------------------------------------------------------------------
 
     /** @return array<mixed> */
     public function getInstances(string $envId): array
@@ -146,10 +118,6 @@ class LaravelCloudService
         )->remember(config('cache.ttl.laravel_cloud.fast'), fn () => $this->client()->get("/instances/{$id}"));
     }
 
-    // -------------------------------------------------------------------------
-    // Failed jobs (fast: 60 s)
-    // -------------------------------------------------------------------------
-
     /** @return array<mixed> */
     public function getFailedJobs(string $instanceId): array
     {
@@ -158,10 +126,6 @@ class LaravelCloudService
             context: ['type' => 'failed-jobs', 'instanceId' => $instanceId],
         )->remember(config('cache.ttl.laravel_cloud.fast'), fn () => $this->client()->get("/instances/{$instanceId}/failed-jobs"));
     }
-
-    // -------------------------------------------------------------------------
-    // Commands (fast: 60 s for list; no cache for single / polling)
-    // -------------------------------------------------------------------------
 
     /** @return array<mixed> */
     public function getCommands(string $envId): array
@@ -177,10 +141,6 @@ class LaravelCloudService
     {
         return $this->client()->get("/commands/{$id}");
     }
-
-    // -------------------------------------------------------------------------
-    // Databases (slow: 5 min)
-    // -------------------------------------------------------------------------
 
     /** @return array<mixed> */
     public function getDatabases(): array
@@ -211,10 +171,6 @@ class LaravelCloudService
         )->remember(config('cache.ttl.laravel_cloud.fast'), fn () => $this->client()->get("/databases/clusters/{$id}/metrics", $query));
     }
 
-    // -------------------------------------------------------------------------
-    // Organization (slow: 5 min)
-    // -------------------------------------------------------------------------
-
     /** @return array<mixed> */
     public function getOrganization(): array
     {
@@ -224,10 +180,6 @@ class LaravelCloudService
         )->remember(config('cache.ttl.laravel_cloud.slow'), fn () => $this->client()->get('/meta/organization'));
     }
 
-    // -------------------------------------------------------------------------
-    // Regions (slow: 5 min)
-    // -------------------------------------------------------------------------
-
     /** @return array<mixed> */
     public function getRegions(): array
     {
@@ -236,10 +188,6 @@ class LaravelCloudService
             context: ['type' => 'regions'],
         )->remember(config('cache.ttl.laravel_cloud.slow'), fn () => $this->client()->get('/meta/regions'));
     }
-
-    // -------------------------------------------------------------------------
-    // Usage (slow: 5 min)
-    // -------------------------------------------------------------------------
 
     /** @param array<string, mixed> $query
      * @return array<mixed>
@@ -251,10 +199,6 @@ class LaravelCloudService
             context: array_merge($query, ['type' => 'usage']),
         )->remember(config('cache.ttl.laravel_cloud.slow'), fn () => $this->client()->get('/usage', $query));
     }
-
-    // -------------------------------------------------------------------------
-    // Caches (slow: 5 min)
-    // -------------------------------------------------------------------------
 
     /** @return array<mixed> */
     public function getCaches(): array
@@ -284,10 +228,6 @@ class LaravelCloudService
             context: array_merge($query, ['type' => 'cache-metrics', 'id' => $id]),
         )->remember(config('cache.ttl.laravel_cloud.fast'), fn () => $this->client()->get("/caches/{$id}/metrics", $query));
     }
-
-    // -------------------------------------------------------------------------
-    // Write operations (no cache; flush account tag after success)
-    // -------------------------------------------------------------------------
 
     private function flushAccountCache(): void
     {

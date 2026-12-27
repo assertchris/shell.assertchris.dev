@@ -15,7 +15,6 @@ beforeEach(function () {
 test('findCached caches the user and second call skips DB', function () {
     $user = User::factory()->create();
 
-    // Warm the cache
     User::findCached($user->id);
 
     expect(TaggedCache::for(tags: ['users'], context: ['id' => $user->id])->get())->not->toBeNull();
@@ -37,7 +36,6 @@ test('findCached caches the user and second call skips DB', function () {
 test('saved observer busts the user cache', function () {
     $user = User::factory()->create();
 
-    // Warm the cache
     User::findCached($user->id);
 
     expect(TaggedCache::for(tags: ['users'], context: ['id' => $user->id])->get())->not->toBeNull();
