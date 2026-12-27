@@ -5,13 +5,27 @@ namespace App\Services;
 use AC\LaravelTaggedCache\TaggedCache;
 use App\Exceptions\Linear\LinearNotFoundException;
 use App\Models\Account;
+use App\Services\Linear\ManagesAttachments;
+use App\Services\Linear\ManagesComments;
+use App\Services\Linear\ManagesDirectory;
+use App\Services\Linear\ManagesIssueHistory;
+use App\Services\Linear\ManagesIssueMutations;
 use App\Services\Linear\ManagesIssueRelations;
 use App\Services\Linear\ManagesIssues;
+use App\Services\Linear\ManagesLabels;
+use App\Services\Linear\ManagesSubIssues;
 
 class LinearService
 {
+    use ManagesAttachments;
+    use ManagesComments;
+    use ManagesDirectory;
+    use ManagesIssueHistory;
+    use ManagesIssueMutations;
     use ManagesIssueRelations;
     use ManagesIssues;
+    use ManagesLabels;
+    use ManagesSubIssues;
 
     public function __construct(private Account $account) {}
 
