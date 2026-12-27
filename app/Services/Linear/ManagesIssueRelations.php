@@ -2,6 +2,9 @@
 
 namespace App\Services\Linear;
 
+use App\Exceptions\Linear\LinearClientException;
+use App\Exceptions\Linear\LinearNotFoundException;
+
 trait ManagesIssueRelations
 {
     private const COMMENT_FIELDS = <<<'GRAPHQL'
@@ -125,7 +128,7 @@ trait ManagesIssueRelations
 
         $this->flushIssue($issueId);
 
-        return $data['commentCreate']['comment'] ?? abort(502);
+        return $data['commentCreate']['comment'] ?? throw new LinearClientException(502, 'Linear did not apply the change.');
     }
 
     /** @return array<string, mixed> */
@@ -143,7 +146,7 @@ trait ManagesIssueRelations
             }
             GRAPHQL, ['__FIELDS__' => self::COMMENT_FIELDS]), ['id' => $commentId, 'input' => ['body' => $body]]);
 
-        $comment = $data['commentUpdate']['comment'] ?? abort(502);
+        $comment = $data['commentUpdate']['comment'] ?? throw new LinearClientException(502, 'Linear did not apply the change.');
 
         $this->flushCommentIssue($comment['issue']['id'] ?? null);
 
@@ -246,7 +249,7 @@ trait ManagesIssueRelations
 
         $this->flushStatic();
 
-        return $data['issueLabelCreate']['issueLabel'] ?? abort(502);
+        return $data['issueLabelCreate']['issueLabel'] ?? throw new LinearClientException(502, 'Linear did not apply the change.');
     }
 
     /** @return array<int, array<string, mixed>> */
@@ -315,7 +318,7 @@ trait ManagesIssueRelations
             }
             GRAPHQL, ['id' => $parentId]);
 
-        $teamId = $parent['issue']['team']['id'] ?? abort(404);
+        $teamId = $parent['issue']['team']['id'] ?? throw new LinearNotFoundException;
 
         $input = [
             'teamId' => $teamId,
@@ -342,7 +345,7 @@ trait ManagesIssueRelations
 
         $this->flushIssue($parentId);
 
-        return $data['issueCreate']['issue'] ?? abort(502);
+        return $data['issueCreate']['issue'] ?? throw new LinearClientException(502, 'Linear did not apply the change.');
     }
 
     /** @return array<string, mixed> */
@@ -376,7 +379,7 @@ trait ManagesIssueRelations
             $this->flushIssue($affectedParentId);
         }
 
-        return $data['issueUpdate']['issue'] ?? abort(502);
+        return $data['issueUpdate']['issue'] ?? throw new LinearClientException(502, 'Linear did not apply the change.');
     }
 
     /**
@@ -411,7 +414,7 @@ trait ManagesIssueRelations
 
         $this->flushIssue($issueId);
 
-        return $data['attachmentLinkURL']['attachment'] ?? abort(502);
+        return $data['attachmentLinkURL']['attachment'] ?? throw new LinearClientException(502, 'Linear did not apply the change.');
     }
 
     /**

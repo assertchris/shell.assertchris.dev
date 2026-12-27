@@ -10,6 +10,7 @@ use App\Exceptions\LaravelCloud\LaravelCloudClientException;
 use App\Exceptions\LaravelCloud\LaravelCloudRateLimitException;
 use App\Exceptions\Linear\LinearAuthException;
 use App\Exceptions\Linear\LinearClientException;
+use App\Exceptions\Linear\LinearNotFoundException;
 use App\Exceptions\Linear\LinearRateLimitException;
 use App\Exceptions\Mailbox\MailboxUnavailableException;
 use App\Exceptions\Slack\SlackUnavailableException;
@@ -90,10 +91,10 @@ return Application::configure(basePath: dirname(__DIR__))
         });
 
         $exceptions->renderable(function (LinearClientException $e): JsonResponse {
-            if ($e->statusCode === 404) {
-                return response()->json(['error' => 'Not found.'], 404);
-            }
-
             return response()->json(['error' => $e->getMessage()], 502);
+        });
+
+        $exceptions->renderable(function (LinearNotFoundException $e): JsonResponse {
+            return response()->json(['error' => 'Not found.'], 404);
         });
     })->create();
